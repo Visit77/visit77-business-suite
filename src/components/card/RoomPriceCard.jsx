@@ -787,16 +787,20 @@ export const RoomPriceCard = ({
       </button>
 
       {/* Add Upcoming Room Rate */}
-      {onOpenUpcoming && (
-        <button
-          type="button"
-          disabled={!hasPriceData}
-          onClick={handleAddUpcomingRate}
-          className={`w-full font-semibold py-3 px-4 rounded-xl flex justify-center items-center gap-2 mb-3 text-sm transition-colors ${bottomOutlineButtonClass}`}
-        >
-          <HugeiconsIcon icon={PlusSignIcon} size={18} strokeWidth={2} />
-          <span>Add Upcoming Rate</span>
-        </button>
+      {data?.upcoming_rates?.length == 0 && (
+        <>
+          {onOpenUpcoming && (
+            <button
+              type="button"
+              disabled={!hasPriceData}
+              onClick={handleAddUpcomingRate}
+              className={`w-full font-semibold py-3 px-4 rounded-xl flex justify-center items-center gap-2 mb-3 text-sm transition-colors ${bottomOutlineButtonClass}`}
+            >
+              <HugeiconsIcon icon={PlusSignIcon} size={18} strokeWidth={2} />
+              <span>Add Upcoming Rate</span>
+            </button>
+          )}
+        </>
       )}
 
       {/* Bottom Row Buttons */}

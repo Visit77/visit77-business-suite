@@ -249,7 +249,6 @@ export const deleteUpcomingRate = createAsyncThunk(
     try {
       const response = await api.delete(
         `/api/v1/admin/room-types/${id}/upcoming-rates/${upcoming_id}/`,
-        {},
         {
           baseURL: BOOKING_URL,
           headers: {

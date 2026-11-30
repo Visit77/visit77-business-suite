@@ -495,7 +495,7 @@ const RoomPriceList = () => {
         await dispatch(
           deleteUpcomingRate({
             id: deleteTarget?.roomItem?.id,
-            rate_id: deleteTarget?.rateItem?.id,
+            upcoming_id: deleteTarget?.rateItem?.id,
             business_id: businessId,
           }),
         ).unwrap();
