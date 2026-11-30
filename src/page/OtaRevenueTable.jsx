@@ -114,15 +114,15 @@ export default function OtaRevenueTable() {
       children: <OTAAvailableAndHeldFund />,
     },
 
-    ...(refund_policy != "non_refundable"
-      ? [
-          {
-            key: "held-funds",
-            label: "Held Fund",
-            children: <OTAAvailableAndHeldFund type={"held-funds"} />,
-          },
-        ]
-      : []),
+    // ...(refund_policy != "non_refundable"
+    //   ? [
+    //       {
+    //         key: "held-funds",
+    //         label: "Held Fund",
+    //         children: <OTAAvailableAndHeldFund type={"held-funds"} />,
+    //       },
+    //     ]
+    //   : []),
     {
       key: "remittances",
       label: "Remittance",
