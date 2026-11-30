@@ -398,12 +398,7 @@ const RoomPriceList = () => {
             business_id: businessId,
           }),
         ).unwrap();
-        console.log("Update upcoming rate payload:", {
-          id: targetId,
-          rate_id: payload?.rate_id,
-          business_id: businessId,
-          data: payload,
-        });
+
         message.success("Upcoming Rate update Successful.");
       } else {
         await dispatch(
@@ -413,11 +408,7 @@ const RoomPriceList = () => {
             business_id: businessId,
           }),
         ).unwrap();
-        console.log("Create upcoming rate payload:", {
-          id: targetId,
-          business_id: businessId,
-          data: payload,
-        });
+
         message.success("Upcoming Rate create Successful.");
       }
 
@@ -499,11 +490,7 @@ const RoomPriceList = () => {
             business_id: businessId,
           }),
         ).unwrap();
-        console.log("Delete upcoming rate payload:", {
-          id: deleteTarget?.roomItem?.id,
-          rate_id: deleteTarget?.rateItem?.id,
-          business_id: businessId,
-        });
+
         message.success("Upcoming Rate deleted successfully.");
       }
 
