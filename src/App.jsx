@@ -33,6 +33,7 @@ import RemittanceDetails from "./page/RemittanceDetails";
 import PetPolicy from "./page/PetPolicy";
 import SmokingCondition from "./page/SmokingPolicy";
 import ChildPolicy from "./page/ChildPolicy";
+import GeneralDescription from "./page/GeneralDescription";
 
 const CreateBuildingAndArea = lazy(
   () => import("./page/CreateBuildingAndArea"),
@@ -197,6 +198,10 @@ function App() {
                 <Route path="/pet-policy" element={<PetPolicy />} />
                 <Route path="/smoking-policy" element={<SmokingCondition />} />
                 <Route path="/child-policy" element={<ChildPolicy />} />
+                <Route
+                  path="/general-description"
+                  element={<GeneralDescription />}
+                />
               </Route>
             </Route>
           </Route>
