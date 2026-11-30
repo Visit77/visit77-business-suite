@@ -20,6 +20,11 @@ const formatDateRange = (startDate, endDate) => {
   return `From ${start} To ${end}`;
 };
 
+const formatStartDate = (startDate) => {
+  if (!startDate) return null;
+  return `Starts ${dayjs(startDate).format("DD MMM YYYY")}`;
+};
+
 const calculateDiscountPercent = (regularPrice, discountPrice) => {
   if (!hasValue(regularPrice) || !hasValue(discountPrice)) return null;
   const reg = Number(regularPrice);
@@ -48,6 +53,9 @@ export const RoomPriceCard = ({
   onEndDiscount,
   endingDiscountId = null,
   onOpenExtraBed,
+  onOpenUpcoming,
+  onDeleteUpcoming,
+  deletingUpcomingId = null,
 }) => {
   const hasPriceData = Boolean(
     hasValue(data?.local_base_price) ||
@@ -69,10 +77,15 @@ export const RoomPriceCard = ({
 
   const discounts = Array.isArray(data?.discounts) ? data.discounts : [];
 
+  const upcomingRates = Array.isArray(data?.upcoming_rates)
+    ? data.upcoming_rates
+    : [];
+
   const [isRegularOpen, setIsRegularOpen] = useState(hasPriceData);
   const [isExtraBedOpen, setIsExtraBedOpen] = useState(false);
   const [openSeasonalKeys, setOpenSeasonalKeys] = useState([]);
   const [openDiscountKeys, setOpenDiscountKeys] = useState([]);
+  const [openUpcomingKeys, setOpenUpcomingKeys] = useState([]);
 
   useEffect(() => {
     setIsRegularOpen(hasPriceData);
@@ -97,6 +110,13 @@ export const RoomPriceCard = ({
     );
     setOpenDiscountKeys((prev) => prev.filter((key) => validKeys.has(key)));
   }, [data?.id, discounts]);
+
+  useEffect(() => {
+    const validKeys = new Set(
+      upcomingRates.map((item, idx) => String(item?.id ?? `upcoming-${idx}`)),
+    );
+    setOpenUpcomingKeys((prev) => prev.filter((key) => validKeys.has(key)));
+  }, [data?.id, upcomingRates]);
 
   const addSeasonalButtonClass = hasPriceData
     ? "bg-emerald-500 hover:bg-emerald-600 text-white cursor-pointer"
@@ -153,6 +173,23 @@ export const RoomPriceCard = ({
     e?.stopPropagation();
     if (!hasPriceData) return;
     onOpenExtraBed?.(data);
+  };
+
+  const handleAddUpcomingRate = () => {
+    if (!hasPriceData) return;
+    onOpenUpcoming?.(data, null);
+  };
+
+  const handleEditUpcomingRate = (e, upcomingItem) => {
+    e?.stopPropagation();
+    if (!hasPriceData) return;
+    onOpenUpcoming?.(data, upcomingItem);
+  };
+
+  const handleDeleteUpcoming = (e, upcomingItem) => {
+    e?.stopPropagation();
+    if (!onDeleteUpcoming) return;
+    onDeleteUpcoming(data, upcomingItem);
   };
 
   return (
@@ -295,6 +332,135 @@ export const RoomPriceCard = ({
             },
           ]}
         />
+      )}
+
+      {/* Upcoming Rates List (Array) */}
+      {upcomingRates.length > 0 && (
+        <div className="space-y-3 mb-3">
+          {upcomingRates.map((upcomingItem, index) => {
+            const panelKey = String(upcomingItem?.id ?? `upcoming-${index}`);
+            const isDeletingUpcoming =
+              deletingUpcomingId !== null &&
+              upcomingItem?.id !== undefined &&
+              deletingUpcomingId === upcomingItem.id;
+
+            const startDateLabel = formatStartDate(upcomingItem?.start_date);
+
+            return (
+              <Collapse
+                key={panelKey}
+                activeKey={
+                  openUpcomingKeys.includes(panelKey) ? [panelKey] : []
+                }
+                onChange={(keys) => {
+                  const activeList = Array.isArray(keys) ? keys : [];
+                  setOpenUpcomingKeys((prev) => {
+                    const withoutCurrent = prev.filter((k) => k !== panelKey);
+                    return activeList.includes(panelKey)
+                      ? [...withoutCurrent, panelKey]
+                      : withoutCurrent;
+                  });
+                }}
+                expandIconPlacement="end"
+                className="rounded-xl mb-2! font-medium! overflow-hidden border border-sky-100 bg-white [&_.ant-collapse-header]:bg-sky-50/70! [&_.ant-collapse-header]:px-4! [&_.ant-collapse-header]:py-3! [&_.ant-collapse-content-box]:p-3.5!"
+                items={[
+                  {
+                    key: panelKey,
+                    label: (
+                      <div className="flex items-center justify-between pr-2">
+                        <div className="font-semibold text-slate-800 text-sm">
+                          <div>{upcomingItem?.name || "Upcoming Rate"}</div>
+                          {startDateLabel && (
+                            <div className="text-xs font-medium text-slate-600 mt-0.5">
+                              {startDateLabel}
+                            </div>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={(e) =>
+                            handleEditUpcomingRate(e, upcomingItem)
+                          }
+                          className="text-sm font-semibold text-blue-600 hover:underline cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                      </div>
+                    ),
+                    children: (
+                      <div className="space-y-3">
+                        <div className="divide-y divide-slate-100 text-sm">
+                          <div className="flex items-center justify-between py-2.5">
+                            <span className="text-slate-700">
+                              For Local (MMK)
+                            </span>
+                            <span className="font-semibold text-slate-800">
+                              {formatCurrency(
+                                "MMK",
+                                upcomingItem?.local_base_price,
+                              )}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center justify-between py-2.5">
+                            <span className="text-slate-700">
+                              For Local (USD)
+                            </span>
+                            <span className="font-semibold text-slate-800">
+                              {formatCurrency(
+                                "USD",
+                                upcomingItem?.local_usd_price,
+                              )}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center justify-between py-2.5">
+                            <span className="text-slate-700">
+                              For Foreigner (MMK)
+                            </span>
+                            <span className="font-semibold text-slate-800">
+                              {formatCurrency(
+                                "MMK",
+                                upcomingItem?.foreign_base_price,
+                              )}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center justify-between py-2.5">
+                            <span className="text-slate-700">
+                              For Foreigner (USD)
+                            </span>
+                            <span className="font-semibold text-slate-800">
+                              {formatCurrency(
+                                "USD",
+                                upcomingItem?.foreign_usd_price,
+                              )}
+                            </span>
+                          </div>
+                        </div>
+
+                        {onDeleteUpcoming && (
+                          <button
+                            type="button"
+                            disabled={isDeletingUpcoming}
+                            onClick={(e) =>
+                              handleDeleteUpcoming(e, upcomingItem)
+                            }
+                            className="w-full bg-rose-500 hover:bg-rose-600 disabled:bg-rose-300 text-white font-semibold py-3 px-4 rounded-xl transition-colors cursor-pointer"
+                          >
+                            {isDeletingUpcoming
+                              ? "Deleting..."
+                              : "Delete Upcoming Rate"}
+                          </button>
+                        )}
+                      </div>
+                    ),
+                  },
+                ]}
+              />
+            );
+          })}
+        </div>
       )}
 
       {/* Seasonal Rates List (Array) */}
@@ -620,8 +786,20 @@ export const RoomPriceCard = ({
         <span>Add Seasonal Room Rate</span>
       </button>
 
-      {/* Bottom Row Buttons */}
+      {/* Add Upcoming Room Rate */}
+      {onOpenUpcoming && (
+        <button
+          type="button"
+          disabled={!hasPriceData}
+          onClick={handleAddUpcomingRate}
+          className={`w-full font-semibold py-3 px-4 rounded-xl flex justify-center items-center gap-2 mb-3 text-sm transition-colors ${bottomOutlineButtonClass}`}
+        >
+          <HugeiconsIcon icon={PlusSignIcon} size={18} strokeWidth={2} />
+          <span>Add Upcoming Rate</span>
+        </button>
+      )}
 
+      {/* Bottom Row Buttons */}
       <div
         className={`grid ${hasExtraBedData ? "grid-cols-1" : "grid-cols-2"} gap-3`}
       >

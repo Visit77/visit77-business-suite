@@ -13,6 +13,9 @@ import {
   updateDiscountRate,
   endDiscountRate,
   setExtraBedPrice,
+  createUpcomingRate,
+  updateUpcomingRate,
+  deleteUpcomingRate,
 } from "../service/bookingRoomTypeSlice";
 import { RoomPriceCard } from "../components/card/RoomPriceCard";
 import RoomRangeModal from "../components/modal/RoomRangeModal";
@@ -20,6 +23,7 @@ import SeasonalRoomRangeModal from "../components/modal/SeasonalRoomRangeModal";
 import DeleteConfirmModal from "../components/modal/DeleteConfirmModal";
 import DiscountRoomRateModal from "../components/modal/DiscountRateModal";
 import ExtraBedRateModal from "../components/modal/ExtraBedRateModal";
+import UpcomingRateModal from "../components/modal/UpcomingRateModal";
 
 const RoomPriceList = () => {
   const businessId = useSelector(selectBusinessId);
@@ -45,10 +49,16 @@ const RoomPriceList = () => {
   const [extraBedInitialData, setExtraBedInitialData] = useState(null);
   const [isExtraBedSubmitting, setIsExtraBedSubmitting] = useState(false);
 
-  // 5. Delete / End Confirm Modal States (Seasonal & Discount)
+  // 5. Upcoming Rate Modal States
+  const [upcomingModalOpened, setUpcomingModalOpened] = useState(false);
+  const [upcomingInitialData, setUpcomingInitialData] = useState(null);
+  const [isUpcomingSubmitting, setIsUpcomingSubmitting] = useState(false);
+
+  // 6. Delete / End Confirm Modal States (Seasonal, Discount & Upcoming)
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  // deleteTarget shape: { type: "seasonal" | "discount" | "upcoming", roomItem, rateItem }
 
   useEffect(() => {
     if (businessId) {
@@ -339,7 +349,90 @@ const RoomPriceList = () => {
     }
   };
 
-  // ---------------- End Seasonal / Discount Handlers ----------------
+  // ---------------- Upcoming Rate Handlers (Create & Update) ----------------
+  const handleOpenUpcoming = (roomItem, upcomingItem = null) => {
+    setUpcomingInitialData({
+      id: roomItem?.id ?? null,
+      room_type_id: roomItem?.id ?? null,
+      ...(upcomingItem
+        ? {
+            upcoming_id: upcomingItem?.id ?? null,
+            rate_id: upcomingItem?.id ?? null,
+            start_date: upcomingItem?.start_date ?? null,
+            local_base_price: upcomingItem?.local_base_price ?? null,
+            local_usd_price: upcomingItem?.local_usd_price ?? null,
+            foreign_base_price: upcomingItem?.foreign_base_price ?? null,
+            foreign_usd_price: upcomingItem?.foreign_usd_price ?? null,
+          }
+        : {
+            upcoming_id: null,
+            rate_id: null,
+            start_date: null,
+            local_base_price: null,
+            local_usd_price: null,
+            foreign_base_price: null,
+            foreign_usd_price: null,
+          }),
+    });
+    setUpcomingModalOpened(true);
+  };
+
+  const handleCloseUpcomingModal = () => {
+    if (isUpcomingSubmitting) return;
+    setUpcomingModalOpened(false);
+    setUpcomingInitialData(null);
+  };
+
+  const handleUpcomingModalSubmit = async (payload, mode) => {
+    setIsUpcomingSubmitting(true);
+    const targetId =
+      upcomingInitialData?.id ?? upcomingInitialData?.room_type_id;
+
+    try {
+      if (mode === "update") {
+        await dispatch(
+          updateUpcomingRate({
+            data: payload,
+            id: targetId,
+            rate_id: payload?.rate_id,
+            business_id: businessId,
+          }),
+        ).unwrap();
+        console.log("Update upcoming rate payload:", {
+          id: targetId,
+          rate_id: payload?.rate_id,
+          business_id: businessId,
+          data: payload,
+        });
+        message.success("Upcoming Rate update Successful.");
+      } else {
+        await dispatch(
+          createUpcomingRate({
+            data: payload,
+            id: targetId,
+            business_id: businessId,
+          }),
+        ).unwrap();
+        console.log("Create upcoming rate payload:", {
+          id: targetId,
+          business_id: businessId,
+          data: payload,
+        });
+        message.success("Upcoming Rate create Successful.");
+      }
+
+      setUpcomingModalOpened(false);
+      setUpcomingInitialData(null);
+      await refreshRoomTypes();
+    } catch (error) {
+      console.error("Upcoming rate submit error:", error);
+      message.error(error?.message || "Something went wrong.");
+    } finally {
+      setIsUpcomingSubmitting(false);
+    }
+  };
+
+  // ---------------- End / Delete Handlers ----------------
   const handleEndSeasonalRate = (roomItem, seasonalItem) => {
     setDeleteTarget({
       type: "seasonal",
@@ -358,6 +451,15 @@ const RoomPriceList = () => {
     setDeleteModalOpen(true);
   };
 
+  const handleDeleteUpcomingRate = (roomItem, upcomingItem) => {
+    setDeleteTarget({
+      type: "upcoming",
+      roomItem,
+      rateItem: upcomingItem,
+    });
+    setDeleteModalOpen(true);
+  };
+
   const handleCloseDeleteModal = () => {
     if (isDeleting) return;
     setDeleteModalOpen(false);
@@ -365,7 +467,10 @@ const RoomPriceList = () => {
   };
 
   const handleConfirmDelete = async () => {
-    if (!deleteTarget?.rateItem?.id) return;
+    if (!deleteTarget?.rateItem?.id && deleteTarget?.type !== "upcoming") {
+      return;
+    }
+
     setIsDeleting(true);
     try {
       if (deleteTarget.type === "seasonal") {
@@ -385,25 +490,47 @@ const RoomPriceList = () => {
             business_id: businessId,
           }),
         ).unwrap();
-
         message.success("Discount Rate ended successfully.");
+      } else if (deleteTarget.type === "upcoming") {
+        await dispatch(
+          deleteUpcomingRate({
+            id: deleteTarget?.roomItem?.id,
+            rate_id: deleteTarget?.rateItem?.id,
+            business_id: businessId,
+          }),
+        ).unwrap();
+        console.log("Delete upcoming rate payload:", {
+          id: deleteTarget?.roomItem?.id,
+          rate_id: deleteTarget?.rateItem?.id,
+          business_id: businessId,
+        });
+        message.success("Upcoming Rate deleted successfully.");
       }
 
       setDeleteModalOpen(false);
       setDeleteTarget(null);
       await refreshRoomTypes();
     } catch (error) {
-      console.error("End rate error:", error);
+      console.error("Delete/End rate error:", error);
       message.error(error?.message || "Something went wrong.");
     } finally {
       setIsDeleting(false);
     }
   };
 
-  const isSeasonalDelete = deleteTarget?.type === "seasonal";
+  const deleteType = deleteTarget?.type;
+  const isSeasonalDelete = deleteType === "seasonal";
+  const isUpcomingDelete = deleteType === "upcoming";
+
   const rateTitle =
     deleteTarget?.rateItem?.name ||
-    (isSeasonalDelete ? "Seasonal Rate" : "Discount Rate");
+    (isSeasonalDelete
+      ? "Seasonal Rate"
+      : isUpcomingDelete
+        ? "Upcoming Rate"
+        : "Discount Rate");
+
+  const deleteActionLabel = isUpcomingDelete ? "Delete" : "End";
 
   return (
     <div>
@@ -422,11 +549,13 @@ const RoomPriceList = () => {
             onOpenDiscount={handleOpenDiscount}
             onEndDiscount={handleEndDiscountRate}
             endingDiscountId={
-              isDeleting && !isSeasonalDelete
+              isDeleting && deleteType === "discount"
                 ? deleteTarget?.rateItem?.id
                 : null
             }
             onOpenExtraBed={handleOpenExtraBed}
+            onOpenUpcoming={handleOpenUpcoming}
+            onDeleteUpcoming={handleDeleteUpcomingRate}
           />
         ))}
       </div>
@@ -467,15 +596,30 @@ const RoomPriceList = () => {
         isLoading={isExtraBedSubmitting}
       />
 
+      {/* Upcoming Rate Modal */}
+      <UpcomingRateModal
+        opened={upcomingModalOpened}
+        onClose={handleCloseUpcomingModal}
+        initialData={upcomingInitialData}
+        onSubmit={handleUpcomingModalSubmit}
+        isLoading={isUpcomingSubmitting}
+      />
+
       {/* Delete / End Confirm Modal */}
       <DeleteConfirmModal
         open={deleteModalOpen}
         onClose={handleCloseDeleteModal}
         onConfirm={handleConfirmDelete}
         loading={isDeleting}
-        title={`End ${rateTitle} ?`}
-        description={`Are you sure you want to end this ${
-          isSeasonalDelete ? "seasonal rate" : "discount rate"
+        title={`${deleteActionLabel} ${rateTitle} ?`}
+        description={`Are you sure you want to ${
+          isUpcomingDelete ? "delete" : "end"
+        } this ${
+          isSeasonalDelete
+            ? "seasonal rate"
+            : isUpcomingDelete
+              ? "upcoming rate"
+              : "discount rate"
         }${
           deleteTarget?.roomItem?.name
             ? ` for ${deleteTarget.roomItem.name}`
