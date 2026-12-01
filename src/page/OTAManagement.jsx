@@ -16,6 +16,7 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   changeInventoryMode,
   deleteRoomForOta,
+  getOTANotifications,
   getOTARecord,
   getOTARoom,
   manageOTARoom,
@@ -31,6 +32,7 @@ import AddRoomModalForOTA from "../components/modal/AddRoomModalForOTA";
 import OTARoomCloseModal from "../components/modal/OTARoomCloseModal";
 import DeleteConfirmModal from "../components/modal/DeleteConfirmModal";
 import ReopenModal from "../components/modal/ReopenModal";
+import { OTANotificationList } from "../components/OTANotificationList";
 
 export default function OTAManagement() {
   const [activeTab, setActiveTab] = useState("rooms");
@@ -55,6 +57,7 @@ export default function OTAManagement() {
     data: otaManagement,
     record,
     isPending,
+    notifications,
   } = useSelector(otaManagementSelector);
 
   const businessId = useSelector(selectBusinessId);
@@ -74,6 +77,13 @@ export default function OTAManagement() {
       dispatch(
         getOTARecord({
           business_id: businessId,
+        }),
+      );
+    } else if (activeTab === "notifications") {
+      dispatch(
+        getOTANotifications({
+          business_id: businessId,
+          category: "ota",
         }),
       );
     }
@@ -491,6 +501,18 @@ export default function OTAManagement() {
               ))}
             </div>
           </div>
+        )}
+        {activeTab === "notifications" && (
+          <OTANotificationList
+            notifications={notifications || []}
+            onSelectBooking={(payload) => {
+              if (payload?.booking_id) {
+                navigate(`/booking-details/${payload.booking_id}`, {
+                  state: { values: { ...payload } },
+                });
+              }
+            }}
+          />
         )}
       </main>
 

@@ -263,6 +263,29 @@ export const deleteRoomForOta = createAsyncThunk(
   },
 );
 
+export const getOTANotifications = createAsyncThunk(
+  "otaManagement/getOTANotifications",
+  async (params, { rejectWithValue }) => {
+    const { business_id, ...queryParams } = params;
+    try {
+      const { data, headers } = await api.get(
+        "/api/v1/admin/ota-notifications/",
+        {
+          baseURL: BOOKING_URL,
+          params: queryParams,
+          headers: {
+            "X-Booking-Admin-Key": BOOKING_ADMIN_KEY,
+            "X-Booking-Business-ID": business_id,
+          },
+        },
+      );
+      return { data, headers };
+    } catch (error) {
+      return rejectWithValue(error);
+    }
+  },
+);
+
 const otaManagementSlice = createSlice({
   name: "otaManagement",
   initialState,
@@ -370,6 +393,19 @@ const otaManagementSlice = createSlice({
       .addCase(getBookingDetails.rejected, (state, action) => {
         state.isPending = false;
         state.error = action.payload;
+      })
+      .addCase(getOTANotifications.pending, (state) => {
+        state.isPending = true;
+        state.hasError = false;
+      })
+      .addCase(getOTANotifications.fulfilled, (state, { payload }) => {
+        state.isPending = false;
+        state.notifications = payload.data?.data;
+        state.count = payload.count || state.count;
+      })
+      .addCase(getOTANotifications.rejected, (state) => {
+        state.isPending = false;
+        state.hasError = true;
       });
   },
 });
