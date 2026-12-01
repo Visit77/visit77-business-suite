@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   FilterIcon,
@@ -12,10 +12,10 @@ import { Dropdown } from "antd";
 
 export const OTANotificationList = ({
   notifications = [],
+  filterType = "all",
+  onFilterChange,
   onSelectBooking,
 }) => {
-  const [filterType, setFilterType] = useState("all"); // 'all' | 'unread' | 'noted'
-  console.log("notifi", notifications);
   const formatFullDate = (dateStr) => {
     if (!dateStr) return "";
     const date = new Date(dateStr);
@@ -35,17 +35,15 @@ export const OTANotificationList = ({
     });
   };
 
-  // Filter & Group by Created Date
   const groupedNotifications = useMemo(() => {
-    const filtered = notifications?.results?.filter((item) => {
-      if (item.is_deleted) return false;
-      if (filterType === "noted") return item.read === true;
-      if (filterType === "unread") return item.read === false;
-      return true;
-    });
+    const list = Array.isArray(notifications)
+      ? notifications
+      : notifications?.results || [];
+
+    const activeItems = list.filter((item) => !item.is_deleted);
 
     const groups = {};
-    filtered?.forEach((item) => {
+    activeItems.forEach((item) => {
       const dateKey = formatFullDate(item.created);
       if (!groups[dateKey]) {
         groups[dateKey] = [];
@@ -54,48 +52,48 @@ export const OTANotificationList = ({
     });
 
     return Object.entries(groups);
-  }, [notifications, filterType]);
+  }, [notifications]);
 
   const filterMenuItems = [
-    { key: "all", label: "All Notifications" },
-    { key: "unread", label: "Unread Only" },
-    { key: "noted", label: "Noted Only" },
+    { key: "ota", label: "All" },
+    { key: "ota", label: "New" },
+    { key: "cancelled", label: "Cancel" },
+    { key: "updated", label: "Updated" },
   ];
 
   return (
     <div className="">
+      <div className=" flex justify-end items-center">
+        <Dropdown
+          menu={{
+            items: filterMenuItems,
+            selectedKeys: [filterType],
+            onClick: ({ key }) => onFilterChange?.(key),
+          }}
+          trigger={["click"]}
+          placement="bottomRight"
+        >
+          <button
+            type="button"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50/60 hover:bg-indigo-100/70 border border-indigo-200 rounded-lg transition-colors cursor-pointer"
+          >
+            <HugeiconsIcon icon={FilterIcon} size={15} />
+            <span>Filter</span>
+          </button>
+        </Dropdown>
+      </div>
       {groupedNotifications.length === 0 ? (
         <div className="p-10 text-center text-sm text-neutral-400">
           No notifications found.
         </div>
       ) : (
         groupedNotifications.map(([dateHeader, items], groupIndex) => (
-          <div key={dateHeader} className=" my-2">
+          <div key={dateHeader} className="my-2">
             {/* Date Section Header + Filter Button (Top Right on first group) */}
             <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 bg-neutral-50/70 border-b border-neutral-200/80">
               <h3 className="text-sm sm:text-base font-bold text-neutral-800">
                 {dateHeader}
               </h3>
-
-              {groupIndex === 0 && (
-                <Dropdown
-                  menu={{
-                    items: filterMenuItems,
-                    selectedKeys: [filterType],
-                    onClick: ({ key }) => setFilterType(key),
-                  }}
-                  trigger={["click"]}
-                  placement="bottomRight"
-                >
-                  <button
-                    type="button"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50/60 hover:bg-indigo-100/70 border border-indigo-200 rounded-lg transition-colors cursor-pointer"
-                  >
-                    <HugeiconsIcon icon={FilterIcon} size={15} />
-                    <span>Filter</span>
-                  </button>
-                </Dropdown>
-              )}
             </div>
 
             {/* Notification Items under this Date */}
@@ -124,7 +122,6 @@ export const OTANotificationList = ({
                   >
                     {/* Left Side: Booking Details */}
                     <div className="space-y-1 min-w-0">
-                      {/* Title: New: V77-HTL-26-000077 */}
                       <div
                         className={`text-sm sm:text-[15px] font-bold truncate ${
                           isUpdated ? "text-amber-600" : "text-emerald-600"
@@ -133,13 +130,11 @@ export const OTANotificationList = ({
                         {item.body}
                       </div>
 
-                      {/* Room Number & Type: R000 · Royal deluxe */}
                       <div className="text-xs sm:text-sm font-medium text-neutral-800">
                         {roomNumber}
                         {roomTypeName ? ` · ${roomTypeName}` : ""}
                       </div>
 
-                      {/* Guest Name & Phone: Nway · 09768008848 */}
                       <div className="text-xs sm:text-sm text-neutral-500">
                         {payload?.guest_name || "Guest"}
                         {payload?.guest_phone
@@ -147,7 +142,6 @@ export const OTANotificationList = ({
                           : ""}
                       </div>
 
-                      {/* Check-in/out, Nights, Guests */}
                       <div className="flex flex-wrap items-center gap-3.5 pt-1 text-xs sm:text-[13px] text-neutral-600">
                         <span className="inline-flex items-center gap-1.5">
                           <HugeiconsIcon
@@ -186,7 +180,6 @@ export const OTANotificationList = ({
                       className="flex flex-col items-end justify-between gap-3 shrink-0"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      {/* Short Date + Chevron: 20 Nov > */}
                       <button
                         type="button"
                         onClick={() => onSelectBooking?.(payload)}
@@ -196,7 +189,6 @@ export const OTANotificationList = ({
                         <HugeiconsIcon icon={ArrowRight01Icon} size={15} />
                       </button>
 
-                      {/* Noted Badge & More Menu */}
                       <div className="flex items-center gap-2">
                         {item.read && (
                           <span className="px-3 py-0.5 rounded-full text-xs font-semibold bg-pink-500 text-white shadow-2xs">

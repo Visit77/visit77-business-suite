@@ -62,6 +62,7 @@ export default function OTAManagement() {
 
   const businessId = useSelector(selectBusinessId);
   const dispatch = useDispatch();
+  const [filterType, setFilterType] = useState("all");
 
   useEffect(() => {
     dispatch(
@@ -80,14 +81,14 @@ export default function OTAManagement() {
         }),
       );
     } else if (activeTab === "notifications") {
-      dispatch(
-        getOTANotifications({
-          business_id: businessId,
-          category: "ota",
-        }),
-      );
+      const params = {
+        business_id: businessId,
+        category: filterType,
+      };
+
+      dispatch(getOTANotifications(params));
     }
-  }, [businessId, dispatch, activeTab]);
+  }, [businessId, dispatch, activeTab, filterType]);
 
   if (isPending) {
     return (
@@ -505,6 +506,8 @@ export default function OTAManagement() {
         {activeTab === "notifications" && (
           <OTANotificationList
             notifications={notifications || []}
+            filterType={filterType}
+            onFilterChange={(nextFilter) => setFilterType(nextFilter)}
             onSelectBooking={(payload) => {
               if (payload?.booking_id) {
                 navigate(`/booking-details/${payload.booking_id}`, {
