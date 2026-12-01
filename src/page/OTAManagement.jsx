@@ -62,7 +62,7 @@ export default function OTAManagement() {
 
   const businessId = useSelector(selectBusinessId);
   const dispatch = useDispatch();
-  const [filterType, setFilterType] = useState("all");
+  const [filterType, setFilterType] = useState("ota");
 
   useEffect(() => {
     dispatch(
