@@ -53,7 +53,7 @@ const BookingDetails = () => {
               color="orange"
               className="font-semibold uppercase rounded-full px-3 py-0.5 border-none bg-orange-100 text-orange-600"
             >
-              {values?.booking_status}
+              {values?.booking_status || details?.status}
             </Tag>
           </div>
 
