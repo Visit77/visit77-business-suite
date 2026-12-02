@@ -164,7 +164,6 @@ const ROUTE_CONFIG = [
   },
 ];
 
-// Breadcrumb / route matching အတွက် nested children တွေကိုပါ flat ထုတ်ယူခြင်း
 const flattenRoutes = (routes) =>
   routes.flatMap((route) =>
     route.children ? flattenRoutes(route.children) : [route],
@@ -174,7 +173,6 @@ const ALL_LEAF_ROUTES = flattenRoutes(ROUTE_CONFIG).filter(
   (route) => route.path,
 );
 
-// Ant Design Menu items အဖြစ် ပြောင်းလဲခြင်း
 const buildMenuItems = (routes) =>
   routes.flatMap((item) => {
     if (item.children) {

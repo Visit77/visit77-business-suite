@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   FilterIcon,
@@ -25,8 +25,8 @@ import {
   readNotification,
   reopenRoomForOta,
 } from "../service/otaManagementSlice";
-import { Link, useNavigate } from "react-router-dom";
-import { Button, Divider, message, Radio, Tag } from "antd";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Button, message, Radio } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
 import _ from "lodash";
 import { INVENTORY_MODE } from "../variables/constants";
@@ -37,7 +37,17 @@ import ReopenModal from "../components/modal/ReopenModal";
 import { OTANotificationList } from "../components/OTANotificationList";
 
 export default function OTAManagement() {
-  const [activeTab, setActiveTab] = useState("rooms");
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const activeTab = useMemo(() => {
+    const pathname = location.pathname.replace(/\/+$/, "");
+    if (pathname.endsWith("/bookings")) return "bookings";
+    if (pathname.endsWith("/guests")) return "guests";
+    if (pathname.endsWith("/notifications")) return "notifications";
+    return "rooms";
+  }, [location.pathname]);
+
   const [collapsedGroups, setCollapsedGroups] = useState({});
   const [isCloseModalOpen, setIsCloseModalOpen] = useState(false);
 
@@ -54,7 +64,6 @@ export default function OTAManagement() {
     () => localStorage.getItem(INVENTORY_MODE) || "physical_room",
   );
   const [searchQuery, setSearchQuery] = useState("");
-  const navigate = useNavigate();
 
   const {
     data: otaManagement,
@@ -89,13 +98,15 @@ export default function OTAManagement() {
   }, [debouncedSearchRecord]);
 
   useEffect(() => {
-    dispatch(
-      getOTARoom({
-        business_id: businessId,
-        timeline_status: "all",
-      }),
-    );
-  }, [businessId, dispatch]);
+    if (activeTab === "rooms") {
+      dispatch(
+        getOTARoom({
+          business_id: businessId,
+          timeline_status: "all",
+        }),
+      );
+    }
+  }, [businessId, dispatch, activeTab]);
 
   useEffect(() => {
     if (activeTab === "bookings") {
@@ -240,7 +251,7 @@ export default function OTAManagement() {
       </div>
 
       {/* Tabs Bar */}
-      <TabNavigation activeTab={activeTab} setActiveTab={setActiveTab} />
+      <TabNavigation />
 
       {/* Main Container */}
       <main className="mx-auto px-4 sm:px-6 py-4 sm:py-6 max-w-7xl">
@@ -510,6 +521,15 @@ export default function OTAManagement() {
             </div>
           </div>
         )}
+
+        {/* GUESTS TAB CONTENT */}
+        {activeTab === "guests" && (
+          <div className="bg-white border border-neutral-200 rounded-2xl p-8 text-center text-neutral-500 shadow-sm">
+            Guests list will appear here.
+          </div>
+        )}
+
+        {/* NOTIFICATIONS TAB CONTENT */}
         {activeTab === "notifications" && (
           <OTANotificationList
             notifications={notifications || []}

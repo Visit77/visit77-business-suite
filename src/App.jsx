@@ -132,7 +132,13 @@ function App() {
                 <Route
                   path="/ota-revenue/management"
                   element={<OTAManagement />}
-                />
+                >
+                  <Route index element={<Navigate to="rooms" replace />} />
+                  <Route path="rooms" element={null} />
+                  <Route path="bookings" element={null} />
+                  <Route path="guests" element={null} />
+                  <Route path="notifications" element={null} />
+                </Route>
                 <Route path="/ota-revenue/add-room" element={<AddOTARoom />} />
                 <Route path="/meal-plan/" element={<MealPlanList />} />
                 <Route path="/meal-plan/create" element={<CreateMealPlan />} />
