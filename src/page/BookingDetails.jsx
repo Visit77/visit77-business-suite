@@ -160,7 +160,7 @@ const BookingDetails = () => {
             <div className="flex justify-between items-center">
               <span className="text-gray-500">Payment Method:</span>
               <span className="font-medium text-gray-800 uppercase">
-                {details.payments?.[0]?.provider}
+                {details.payments?.[0]?.payment_method}
               </span>
             </div>
 

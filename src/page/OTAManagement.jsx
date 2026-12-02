@@ -53,6 +53,7 @@ export default function OTAManagement() {
   const [inventoryMode, setInventoryMode] = useState(
     () => localStorage.getItem(INVENTORY_MODE) || "physical_room",
   );
+  const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
 
   const {
@@ -67,6 +68,26 @@ export default function OTAManagement() {
   const [filterType, setFilterType] = useState("ota");
   const [isNotiActionLoading, setIsNotiActionLoading] = useState(false);
 
+  const debouncedSearchRecord = React.useMemo(
+    () =>
+      _.debounce((bizId, query) => {
+        const trimmed = query.trim();
+        dispatch(
+          getOTARecord({
+            business_id: bizId,
+            ...(trimmed ? { search: trimmed } : {}),
+          }),
+        );
+      }, 400),
+    [dispatch],
+  );
+
+  useEffect(() => {
+    return () => {
+      debouncedSearchRecord.cancel();
+    };
+  }, [debouncedSearchRecord]);
+
   useEffect(() => {
     dispatch(
       getOTARoom({
@@ -78,9 +99,11 @@ export default function OTAManagement() {
 
   useEffect(() => {
     if (activeTab === "bookings") {
+      const trimmed = searchQuery.trim();
       dispatch(
         getOTARecord({
           business_id: businessId,
+          ...(trimmed ? { search: trimmed } : {}),
         }),
       );
     } else if (activeTab === "notifications") {
@@ -445,6 +468,14 @@ export default function OTAManagement() {
               />
               <input
                 type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setSearchQuery(value);
+                  if (activeTab === "bookings") {
+                    debouncedSearchRecord(businessId, value);
+                  }
+                }}
                 placeholder="Search Room, Guest Info..."
                 className="w-full bg-white border border-neutral-200 rounded-2xl pl-11 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm transition-all"
               />
