@@ -12,6 +12,12 @@ import {
 import _ from "lodash";
 import { convertTo24Hour, parseTimeString } from "../utils/utils";
 
+const OPTIONAL_PRICE_FIELDS = [
+  "local_usd_display_price",
+  "foreign_base_price",
+  "foreign_usd_display_price",
+];
+
 const EditMealPlan = () => {
   const businessId = useSelector(selectBusinessId);
   const location = useLocation();
@@ -50,10 +56,19 @@ const EditMealPlan = () => {
   };
 
   const handleFinish = (values) => {
-    const mealType = included_meals || mealPlanData?.included_meals?.[0];
+    const mealType =
+      (included_meals === "default_breakfast" && "breakfast") ||
+      mealPlanData?.included_meals?.[0];
+
+    const sanitizedValues = { ...values };
+    OPTIONAL_PRICE_FIELDS.forEach((field) => {
+      if (Number(sanitizedValues[field]) === 0) {
+        delete sanitizedValues[field];
+      }
+    });
 
     const formattedValues = {
-      ...values,
+      ...sanitizedValues,
       id: mealPlanData?.id,
       business_id: businessId,
       included_meals: mealPlanData?.included_meals || [`${mealType}`],
