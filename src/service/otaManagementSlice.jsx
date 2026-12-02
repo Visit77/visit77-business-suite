@@ -286,6 +286,49 @@ export const getOTANotifications = createAsyncThunk(
   },
 );
 
+export const readNotification = createAsyncThunk(
+  "otaManagement/readNotification",
+  async ({ id, business_id, data }, { rejectWithValue }) => {
+    try {
+      const response = await api.post(
+        `/api/v1/admin/ota-notifications/${id}/read/`,
+        data,
+        {
+          baseURL: BOOKING_URL,
+          headers: {
+            "X-Booking-Admin-Key": BOOKING_ADMIN_KEY,
+            "X-Booking-Business-ID": business_id,
+          },
+        },
+      );
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.response?.data || "failed");
+    }
+  },
+);
+export const deleteNotification = createAsyncThunk(
+  "otaManagement/deleteNotification",
+  async ({ id, business_id }, { rejectWithValue }) => {
+    try {
+      const response = await api.delete(
+        `/api/v1/admin/ota-notifications/${id}/`,
+
+        {
+          baseURL: BOOKING_URL,
+          headers: {
+            "X-Booking-Admin-Key": BOOKING_ADMIN_KEY,
+            "X-Booking-Business-ID": business_id,
+          },
+        },
+      );
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.response?.data || "failed");
+    }
+  },
+);
+
 const otaManagementSlice = createSlice({
   name: "otaManagement",
   initialState,

@@ -47,13 +47,13 @@ const BookingDetails = () => {
         <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold text-gray-800 m-0">
-              #{values.room_number}
+              #{values?.room_number || "R000"}
             </h2>
             <Tag
               color="orange"
               className="font-semibold uppercase rounded-full px-3 py-0.5 border-none bg-orange-100 text-orange-600"
             >
-              {values.booking_status}
+              {values?.booking_status}
             </Tag>
           </div>
 

@@ -15,12 +15,14 @@ import { selectBusinessId } from "../service/businessSlice";
 import { useDispatch, useSelector } from "react-redux";
 import {
   changeInventoryMode,
+  deleteNotification,
   deleteRoomForOta,
   getOTANotifications,
   getOTARecord,
   getOTARoom,
   manageOTARoom,
   otaManagementSelector,
+  readNotification,
   reopenRoomForOta,
 } from "../service/otaManagementSlice";
 import { Link, useNavigate } from "react-router-dom";
@@ -63,6 +65,7 @@ export default function OTAManagement() {
   const businessId = useSelector(selectBusinessId);
   const dispatch = useDispatch();
   const [filterType, setFilterType] = useState("ota");
+  const [isNotiActionLoading, setIsNotiActionLoading] = useState(false);
 
   useEffect(() => {
     dispatch(
@@ -118,6 +121,59 @@ export default function OTAManagement() {
     { label: "OTA Only", value: "room_type_count" },
     { label: "OTA+PMS", value: "physical_room" },
   ];
+
+  const handleConfirmMarkAsNoted = async (item) => {
+    if (!item?.id) return;
+    setIsNotiActionLoading(true);
+    try {
+      const response = await dispatch(
+        readNotification({
+          id: item.id,
+          business_id: businessId,
+          data: { read: true },
+        }),
+      );
+      if (_.endsWith(response.type, "fulfilled")) {
+        message.success("Marked as Noted");
+        dispatch(
+          getOTANotifications({
+            business_id: businessId,
+            category: filterType,
+          }),
+        );
+      } else {
+        message.error("Failed to mark as noted");
+      }
+    } finally {
+      setIsNotiActionLoading(false);
+    }
+  };
+
+  const handleConfirmRemoveNotification = async (item) => {
+    if (!item?.id) return;
+    setIsNotiActionLoading(true);
+    try {
+      const response = await dispatch(
+        deleteNotification({
+          id: item.id,
+          business_id: businessId,
+        }),
+      );
+      if (_.endsWith(response.type, "fulfilled")) {
+        message.success("Notification removed");
+        dispatch(
+          getOTANotifications({
+            business_id: businessId,
+            category: filterType,
+          }),
+        );
+      } else {
+        message.error("Failed to remove notification");
+      }
+    } finally {
+      setIsNotiActionLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen font-sans text-neutral-800 bg-neutral-50/50">
@@ -254,86 +310,6 @@ export default function OTAManagement() {
                   })}
                 </>
               ) : (
-                // <div className="grid grid-cols-3 gap-3">
-                //   {otaManagement?.room_types?.map((roomType) => {
-                //     const groupId =
-                //       roomType.room_type_id || roomType.room_type_name;
-
-                //     return (
-                //       <div
-                //         className="border rounded-lg p-2 border-neutral-200 shadow bg-white"
-                //         key={groupId}
-                //       >
-                //         <h2 className="text-base sm:text-lg font-bold text-neutral-800">
-                //           {roomType.room_type_name}
-                //         </h2>
-                //         <div className="flex justify-between items-center text-sm text-neutral-600">
-                //           <div>OTA Room : {roomType?.total_ota_rooms}</div>
-                //           <div>Booking : {roomType?.booked_rooms}</div>
-                //         </div>
-                //         {roomType?.closed_rooms > 0 && (
-                //           <div>
-                //             <div className=" mt-2 text-xs flex justify-between items-center">
-                //               <div>
-                //                 Close Condition: {roomType?.closed_rooms}{" "}
-                //                 Rooms{" "}
-                //               </div>
-                //               <Tag color="red" variant="solid">
-                //                 Close
-                //               </Tag>
-                //             </div>
-                //             <div className=" flex justify-between items-center mt-3">
-                //               <button
-                //                 className=" text-green-800 font-bold cursor-pointer underline"
-                //                 onClick={() => {
-                //                   setSelectedRoomType(roomType);
-                //                   setIsReopenModal(true);
-                //                 }}
-                //               >
-                //                 Reopen
-                //               </button>
-
-                //               <button
-                //                 className=" text-green-800 font-bold cursor-pointer"
-                //                 onClick={() => {
-                //                   setSelectedRoomType(roomType);
-                //                   setIsModalOpen(true);
-                //                 }}
-                //               >
-                //                 <HugeiconsIcon
-                //                   icon={Delete02Icon}
-                //                   className=" text-red-800"
-                //                 />
-                //               </button>
-                //             </div>
-                //           </div>
-                //         )}
-                //         <Divider className="border-neutral-300! my-2" />
-
-                //         <div className="flex justify-end items-center">
-                //           <button
-                //             onClick={() => {
-                //               setSelectedRoomType(roomType);
-                //               setIsAddRoomOpen(true);
-                //             }}
-                //             className="text-blue-600 font-medium border-2 border-blue-200 rounded-lg px-3 py-1 mr-2 hover:bg-blue-50 transition"
-                //           >
-                //             Add Room
-                //           </button>
-                //           <button
-                //             onClick={() => {
-                //               setSelectedRoomType(roomType);
-                //               setIsCloseModalOpen(true);
-                //             }}
-                //             className="text-red-700 font-medium border-2 border-red-200 rounded-lg px-3 py-1 hover:bg-red-50 transition"
-                //           >
-                //             Close
-                //           </button>
-                //         </div>
-                //       </div>
-                //     );
-                //   })}
-                // </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                   {otaManagement?.room_types?.map((roomType) => {
                     const groupId =
@@ -508,6 +484,7 @@ export default function OTAManagement() {
             notifications={notifications || []}
             filterType={filterType}
             onFilterChange={(nextFilter) => setFilterType(nextFilter)}
+            isActionLoading={isNotiActionLoading}
             onSelectBooking={(payload) => {
               if (payload?.booking_id) {
                 navigate(`/booking-details/${payload.booking_id}`, {
@@ -515,6 +492,8 @@ export default function OTAManagement() {
                 });
               }
             }}
+            onConfirmMarkAsNoted={handleConfirmMarkAsNoted}
+            onConfirmRemoveNotification={handleConfirmRemoveNotification}
           />
         )}
       </main>
