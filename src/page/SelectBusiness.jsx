@@ -75,8 +75,6 @@ const SelectBusiness = () => {
                   business={biz}
                 />
               );
-            } else {
-              return <div key={biz.id} />;
             }
           })}
         </div>
