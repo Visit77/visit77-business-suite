@@ -11,6 +11,8 @@ const initialState = {
   history: [],
   notifications: [],
   notiCount: 0,
+  guests: [],
+  guestCount: [],
   count: 0,
 };
 
@@ -352,6 +354,29 @@ export const updateHotalOTAStatus = createAsyncThunk(
   },
 );
 
+export const getOTAGuests = createAsyncThunk(
+  "otaManagement/getOTAGuests",
+  async (params, { rejectWithValue }) => {
+    const { business_id, ...queryParams } = params;
+    try {
+      const { data, headers } = await api.get(
+        "/api/v1/admin/ota-guest-records/",
+        {
+          baseURL: BOOKING_URL,
+          params: queryParams,
+          headers: {
+            "X-Booking-Admin-Key": BOOKING_ADMIN_KEY,
+            "X-Booking-Business-ID": business_id,
+          },
+        },
+      );
+      return { data, headers };
+    } catch (error) {
+      return rejectWithValue(error);
+    }
+  },
+);
+
 const otaManagementSlice = createSlice({
   name: "otaManagement",
   initialState,
@@ -464,7 +489,6 @@ const otaManagementSlice = createSlice({
       })
       .addCase(getOTANotifications.fulfilled, (state, { payload }) => {
         state.isPending = false;
-        console.log("payload", payload);
         const rawData = payload.data?.data;
         const list = Array.isArray(rawData) ? rawData : rawData?.results || [];
         state.notifications = list;
@@ -472,6 +496,22 @@ const otaManagementSlice = createSlice({
         state.count = payload.count || state.count;
       })
       .addCase(getOTANotifications.rejected, (state) => {
+        state.isPending = false;
+        state.hasError = true;
+      })
+      .addCase(getOTAGuests.pending, (state) => {
+        state.isPending = true;
+        state.hasError = false;
+      })
+      .addCase(getOTAGuests.fulfilled, (state, { payload }) => {
+        state.isPending = false;
+        const rawData = payload.data?.data;
+        const list = Array.isArray(rawData) ? rawData : rawData?.guests || [];
+        state.guests = list;
+        state.guestCount = rawData?.count;
+        state.count = payload.count || state.count;
+      })
+      .addCase(getOTAGuests.rejected, (state) => {
         state.isPending = false;
         state.hasError = true;
       });

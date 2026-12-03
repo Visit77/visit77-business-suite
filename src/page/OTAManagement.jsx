@@ -17,6 +17,7 @@ import {
   changeInventoryMode,
   deleteNotification,
   deleteRoomForOta,
+  getOTAGuests,
   getOTANotifications,
   getOTARecord,
   getOTARoom,
@@ -36,6 +37,7 @@ import OTARoomCloseModal from "../components/modal/OTARoomCloseModal";
 import DeleteConfirmModal from "../components/modal/DeleteConfirmModal";
 import ReopenModal from "../components/modal/ReopenModal";
 import { OTANotificationList } from "../components/OTANotificationList";
+import { OTAGuestList } from "../components/OTAGuestsList";
 
 export default function OTAManagement() {
   const location = useLocation();
@@ -72,6 +74,7 @@ export default function OTAManagement() {
     isPending,
     notifications,
     notiCount,
+    guests,
   } = useSelector(otaManagementSelector);
 
   const businessId = useSelector(selectBusinessId);
@@ -130,6 +133,8 @@ export default function OTAManagement() {
       };
 
       dispatch(getOTANotifications(params));
+    } else if (activeTab == "guests") {
+      dispatch(getOTAGuests({ business_id: businessId }));
     }
   }, [businessId, dispatch, activeTab, filterType, notiPage, notiPageSize]);
 
@@ -572,11 +577,7 @@ export default function OTAManagement() {
         )}
 
         {/* GUESTS TAB CONTENT */}
-        {activeTab === "guests" && (
-          <div className="bg-white border border-neutral-200 rounded-2xl p-8 text-center text-neutral-500 shadow-sm">
-            Guests list will appear here.
-          </div>
-        )}
+        {activeTab === "guests" && <OTAGuestList guests={guests || []} />}
 
         {/* NOTIFICATIONS TAB CONTENT */}
         {activeTab === "notifications" && (
