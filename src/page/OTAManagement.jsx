@@ -615,13 +615,6 @@ export default function OTAManagement() {
               setGuestPage(nextPage);
               setGuestPageSize(nextPageSize);
             }}
-            onSelectGuest={(guestItem) => {
-              if (guestItem?.booking_id) {
-                navigate(`/booking-details/${guestItem.booking_id}`, {
-                  state: { values: { ...guestItem } },
-                });
-              }
-            }}
           />
         )}
 
