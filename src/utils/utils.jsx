@@ -236,6 +236,28 @@ export const nrcTownships = {
   ],
 };
 
+export const DEFAULT_MENU_ITEMS = [
+  {
+    key: "no-show",
+    label: "No Show",
+  },
+  {
+    key: "cancel",
+    label: "Cancel",
+    danger: true,
+  },
+  {
+    key: "refund",
+    label: "Refund",
+  },
+];
+
+export const STATUS_CONFIG = {
+  "no-show": { key: "no_show", label: "No Show" },
+  cancel: { key: "cancel", label: "Cancel" },
+  refund: { key: "refund", label: "Refund" },
+};
+
 export const ratingOption = [
   {
     label: "Hotel",

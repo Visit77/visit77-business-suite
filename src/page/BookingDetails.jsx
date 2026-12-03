@@ -1,12 +1,17 @@
-import React, { useEffect } from "react";
-import { Tag, Avatar } from "antd";
+import React, { useEffect, useState } from "react";
+import { Tag, Avatar, message } from "antd";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight01Icon, Download02Icon } from "@hugeicons/core-free-icons";
 import { useLocation, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import _ from "lodash";
 import { selectBusinessId } from "../service/businessSlice";
 import { getBookingDetails, bookingSelector } from "../service/bookingSlice";
+import { updateHotalOTAStatus } from "../service/otaManagementSlice";
 import PageLoading from "../components/PageLoading";
+import { STATUS_CONFIG } from "../utils/utils";
+import { ConfirmBookingStatusModal } from "../components/ota/ConfirmBookingStatusModal";
+import { OTABookingStatusDropdown } from "../components/ota/OTABookingStatusDropdown";
 
 const BookingDetails = () => {
   const location = useLocation();
@@ -16,6 +21,8 @@ const BookingDetails = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
 
+  const [selectedStatus, setSelectedStatus] = useState(null);
+
   useEffect(() => {
     dispatch(
       getBookingDetails({
@@ -23,9 +30,63 @@ const BookingDetails = () => {
         booking_id: id,
       }),
     );
-  }, [businessId, dispatch]);
+  }, [businessId, dispatch, id]);
 
   const { details, isPending } = useSelector(bookingSelector);
+
+  const bookingPayloadData = {
+    ...details,
+    booking_id: details?.booking_id || id,
+  };
+
+  const openConfirmModal = (statusKey, domEvent) => {
+    domEvent?.stopPropagation();
+    setSelectedStatus(STATUS_CONFIG[statusKey] || null);
+  };
+
+  const closeConfirmModal = (e) => {
+    e?.stopPropagation();
+    setSelectedStatus(null);
+  };
+
+  const handleConfirmStatus = async ({
+    statusOption,
+    setRoomBackToAvailable,
+  }) => {
+    if (!statusOption) return;
+
+    const targetBookingId = bookingPayloadData?.booking_id;
+    if (!targetBookingId) return;
+
+    try {
+      const response = await dispatch(
+        updateHotalOTAStatus({
+          id: targetBookingId,
+          business_id: businessId,
+          data: {
+            status: statusOption.key,
+            release_inventory: setRoomBackToAvailable,
+          },
+        }),
+      );
+
+      if (_.endsWith(response.type, "fulfilled")) {
+        message.success("Status updated successfully");
+        setSelectedStatus(null);
+        dispatch(
+          getBookingDetails({
+            business_id: businessId,
+            booking_id: id,
+          }),
+        );
+      } else {
+        message.error("Failed to update status");
+      }
+    } catch {
+      message.error("Failed to update status");
+    }
+  };
+
   const handleDownload = () => {
     const pdfUrl = details?.invoices?.[0]?.invoice_pdf_url;
 
@@ -39,13 +100,14 @@ const BookingDetails = () => {
   if (isPending) {
     return <PageLoading />;
   }
+
   return (
     <>
       {/* Main Container */}
       <div className="space-y-4">
         {/* Top Header Section */}
         <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <h2 className="text-xl font-bold text-gray-800 m-0">
               #{values?.room_number || "R000"}
             </h2>
@@ -56,23 +118,11 @@ const BookingDetails = () => {
             >
               {values?.booking_status || details?.status}
             </Tag>
-            {details?.check_in_date_status === "past" ? (
-              <></>
-            ) : (
-              <>
-                {details?.hotel_ota_status == null ? (
-                  <></>
-                ) : (
-                  <Tag
-                    color="red"
-                    variant="solid"
-                    className="font-semibold uppercase rounded-full px-3 py-0.5 border-none bg-orange-100 text-orange-600"
-                  >
-                    {details?.hotel_ota_status_label}
-                  </Tag>
-                )}
-              </>
-            )}
+
+            <OTABookingStatusDropdown
+              booking={details}
+              onSelectStatus={openConfirmModal}
+            />
           </div>
 
           <div className="flex justify-between items-center pt-2 border-t border-gray-50 text-sm">
@@ -217,6 +267,12 @@ const BookingDetails = () => {
           </p>
         </div>
       </div>
+
+      <ConfirmBookingStatusModal
+        statusOption={selectedStatus}
+        onClose={closeConfirmModal}
+        onConfirm={handleConfirmStatus}
+      />
     </>
   );
 };
