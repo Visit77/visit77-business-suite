@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { FilterIcon } from "@hugeicons/core-free-icons";
-import { Dropdown } from "antd";
+import { Dropdown, Pagination } from "antd";
 import { OTANotificationCard } from "./card/OTANotificationCard";
 import OTANotificationConfirmModal from "./modal/OTANotificationConfirmModal";
 
@@ -23,6 +23,10 @@ export const OTANotificationList = ({
   onConfirmMarkAsNoted,
   onConfirmRemoveNotification,
   isActionLoading = false,
+  currentPage = 1,
+  pageSize = 10,
+  total = 0,
+  onPageChange,
 }) => {
   const [confirmState, setConfirmState] = useState({
     open: false,
@@ -119,33 +123,50 @@ export const OTANotificationList = ({
           No notifications found.
         </div>
       ) : (
-        groupedNotifications.map(([dateHeader, items]) => (
-          <div key={dateHeader} className="my-2">
-            {/* Date Section Header */}
-            <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 bg-neutral-50/70 border-b border-neutral-200/80">
-              <h3 className="text-sm sm:text-base font-bold text-neutral-800">
-                {dateHeader}
-              </h3>
-            </div>
+        <>
+          {groupedNotifications.map(([dateHeader, items]) => (
+            <div key={dateHeader} className="my-2">
+              {/* Date Section Header */}
+              <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 bg-neutral-50/70 border-b border-neutral-200/80">
+                <h3 className="text-sm sm:text-base font-bold text-neutral-800">
+                  {dateHeader}
+                </h3>
+              </div>
 
-            {/* Notification Items under this Date */}
-            <div className="divide-y divide-neutral-100">
-              {items.map((item) => (
-                <OTANotificationCard
-                  key={item.id}
-                  item={item}
-                  onSelectBooking={onSelectBooking}
-                  onRequestMarkAsNoted={(targetItem) =>
-                    openConfirmModal("mark_as_noted", targetItem)
-                  }
-                  onRequestRemove={(targetItem) =>
-                    openConfirmModal("remove_notification", targetItem)
-                  }
-                />
-              ))}
+              {/* Notification Items under this Date */}
+              <div className="divide-y divide-neutral-100">
+                {items.map((item) => (
+                  <OTANotificationCard
+                    key={item.id}
+                    item={item}
+                    onSelectBooking={onSelectBooking}
+                    onRequestMarkAsNoted={(targetItem) =>
+                      openConfirmModal("mark_as_noted", targetItem)
+                    }
+                    onRequestRemove={(targetItem) =>
+                      openConfirmModal("remove_notification", targetItem)
+                    }
+                  />
+                ))}
+              </div>
             </div>
-          </div>
-        ))
+          ))}
+
+          {total > 0 && (
+            <div className="flex justify-end items-center pt-4 pb-2 px-2">
+              <Pagination
+                current={currentPage}
+                pageSize={pageSize}
+                total={total}
+                showSizeChanger
+                pageSizeOptions={["10", "20", "50"]}
+                onChange={(page, nextPageSize) => {
+                  onPageChange?.(page, nextPageSize);
+                }}
+              />
+            </div>
+          )}
+        </>
       )}
 
       <OTANotificationConfirmModal

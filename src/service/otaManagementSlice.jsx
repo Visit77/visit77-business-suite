@@ -9,6 +9,8 @@ const initialState = {
   record: [],
   details: {},
   history: [],
+  notifications: [],
+  notiCount: 0,
   count: 0,
 };
 
@@ -247,7 +249,6 @@ export const deleteRoomForOta = createAsyncThunk(
     try {
       const response = await api.delete(
         `/api/v1/admin/ota-inventory-closures/${id}/`,
-
         {
           baseURL: BOOKING_URL,
           headers: {
@@ -307,13 +308,13 @@ export const readNotification = createAsyncThunk(
     }
   },
 );
+
 export const deleteNotification = createAsyncThunk(
   "otaManagement/deleteNotification",
   async ({ id, business_id }, { rejectWithValue }) => {
     try {
       const response = await api.delete(
         `/api/v1/admin/ota-notifications/${id}/`,
-
         {
           baseURL: BOOKING_URL,
           headers: {
@@ -357,7 +358,6 @@ const otaManagementSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      // 🔹 Handle getOTARoom
       .addCase(getOTARoom.pending, (state) => {
         state.isPending = true;
         state.hasError = false;
@@ -384,7 +384,6 @@ const otaManagementSlice = createSlice({
         state.isPending = false;
         state.hasError = true;
       })
-
       .addCase(getOTARecord.pending, (state) => {
         state.isPending = true;
         state.hasError = false;
@@ -465,7 +464,11 @@ const otaManagementSlice = createSlice({
       })
       .addCase(getOTANotifications.fulfilled, (state, { payload }) => {
         state.isPending = false;
-        state.notifications = payload.data?.data;
+        console.log("payload", payload);
+        const rawData = payload.data?.data;
+        const list = Array.isArray(rawData) ? rawData : rawData?.results || [];
+        state.notifications = list;
+        state.notiCount = rawData?.count;
         state.count = payload.count || state.count;
       })
       .addCase(getOTANotifications.rejected, (state) => {

@@ -71,11 +71,14 @@ export default function OTAManagement() {
     record,
     isPending,
     notifications,
+    notiCount,
   } = useSelector(otaManagementSelector);
 
   const businessId = useSelector(selectBusinessId);
   const dispatch = useDispatch();
   const [filterType, setFilterType] = useState("ota");
+  const [notiPage, setNotiPage] = useState(1);
+  const [notiPageSize, setNotiPageSize] = useState(10);
   const [isNotiActionLoading, setIsNotiActionLoading] = useState(false);
 
   const debouncedSearchRecord = React.useMemo(
@@ -122,11 +125,13 @@ export default function OTAManagement() {
       const params = {
         business_id: businessId,
         category: filterType,
+        offset: notiPage,
+        limit: notiPageSize,
       };
 
       dispatch(getOTANotifications(params));
     }
-  }, [businessId, dispatch, activeTab, filterType]);
+  }, [businessId, dispatch, activeTab, filterType, notiPage, notiPageSize]);
 
   if (isPending) {
     return (
@@ -174,6 +179,8 @@ export default function OTAManagement() {
           getOTANotifications({
             business_id: businessId,
             category: filterType,
+            page: notiPage,
+            page_size: notiPageSize,
           }),
         );
       } else {
@@ -200,6 +207,8 @@ export default function OTAManagement() {
           getOTANotifications({
             business_id: businessId,
             category: filterType,
+            page: notiPage,
+            page_size: notiPageSize,
           }),
         );
       } else {
@@ -212,7 +221,6 @@ export default function OTAManagement() {
 
   const handleConfirmBookingStatus = async ({
     key,
-
     setRoomBackToAvailable,
     booking,
   }) => {
@@ -240,7 +248,6 @@ export default function OTAManagement() {
     } finally {
       // setIsNotiActionLoading(false);
     }
-    // key ("no-show" | "cancel" | "refund") အလိုက် သက်ဆိုင်ရာ action ခေါ်နိုင်ပါတယ်
   };
 
   return (
@@ -419,52 +426,57 @@ export default function OTAManagement() {
                           {/* Close Condition Status Alert Box */}
                           {roomType?.close_conditions?.length > 0 && (
                             <>
-                              {roomType?.close_conditions?.map((condition) => {
-                                return (
-                                  <div className="mt-3 p-3 bg-red-50/70 border border-red-100 rounded-xl space-y-2">
-                                    <div className="flex justify-between items-center">
-                                      <span className="text-xs font-medium text-red-700">
-                                        Close Condition:{" "}
-                                        <strong className="font-bold">
-                                          {condition?.closed_room_count} Rooms
-                                        </strong>
-                                      </span>
-                                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-600 text-white shadow-xs">
-                                        Closed
-                                      </span>
-                                    </div>
+                              {roomType?.close_conditions?.map(
+                                (condition, idx) => {
+                                  return (
+                                    <div
+                                      key={condition?.id || idx}
+                                      className="mt-3 p-3 bg-red-50/70 border border-red-100 rounded-xl space-y-2"
+                                    >
+                                      <div className="flex justify-between items-center">
+                                        <span className="text-xs font-medium text-red-700">
+                                          Close Condition:{" "}
+                                          <strong className="font-bold">
+                                            {condition?.closed_room_count} Rooms
+                                          </strong>
+                                        </span>
+                                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-600 text-white shadow-xs">
+                                          Closed
+                                        </span>
+                                      </div>
 
-                                    {/* Action Links for Closed State */}
-                                    <div className="flex items-center justify-between pt-1 border-t border-red-100/60">
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          setSelectedRoomType(roomType);
-                                          setIsReopenModal(true);
-                                        }}
-                                        className="text-xs font-bold text-emerald-600 hover:text-emerald-700 hover:underline transition-colors cursor-pointer"
-                                      >
-                                        Reopen
-                                      </button>
+                                      {/* Action Links for Closed State */}
+                                      <div className="flex items-center justify-between pt-1 border-t border-red-100/60">
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setSelectedRoomType(roomType);
+                                            setIsReopenModal(true);
+                                          }}
+                                          className="text-xs font-bold text-emerald-600 hover:text-emerald-700 hover:underline transition-colors cursor-pointer"
+                                        >
+                                          Reopen
+                                        </button>
 
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          setSelectedRoomType(roomType);
-                                          setIsModalOpen(true);
-                                        }}
-                                        className="p-1 text-red-500 hover:text-red-700 hover:bg-red-100/50 rounded-lg transition-colors cursor-pointer"
-                                        title="Delete condition"
-                                      >
-                                        <HugeiconsIcon
-                                          icon={Delete02Icon}
-                                          size={16}
-                                        />
-                                      </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setSelectedRoomType(roomType);
+                                            setIsModalOpen(true);
+                                          }}
+                                          className="p-1 text-red-500 hover:text-red-700 hover:bg-red-100/50 rounded-lg transition-colors cursor-pointer"
+                                          title="Delete condition"
+                                        >
+                                          <HugeiconsIcon
+                                            icon={Delete02Icon}
+                                            size={16}
+                                          />
+                                        </button>
+                                      </div>
                                     </div>
-                                  </div>
-                                );
-                              })}
+                                  );
+                                },
+                              )}
                             </>
                           )}
                         </div>
@@ -571,7 +583,17 @@ export default function OTAManagement() {
           <OTANotificationList
             notifications={notifications || []}
             filterType={filterType}
-            onFilterChange={(nextFilter) => setFilterType(nextFilter)}
+            onFilterChange={(nextFilter) => {
+              setFilterType(nextFilter);
+              setNotiPage(1);
+            }}
+            currentPage={notiPage}
+            pageSize={notiPageSize}
+            total={notiCount || 0}
+            onPageChange={(nextPage, nextSize) => {
+              setNotiPage(nextPage);
+              setNotiPageSize(nextSize);
+            }}
             isActionLoading={isNotiActionLoading}
             onSelectBooking={(payload) => {
               if (payload?.booking_id) {

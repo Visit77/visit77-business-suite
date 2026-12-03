@@ -50,7 +50,6 @@ const EditRoomType = lazy(() => import("./page/EditRoomType"));
 const Room = lazy(() => import("./page/Room"));
 const RoomDetail = lazy(() => import("./page/RoomDetail"));
 const CreateRoomType = lazy(() => import("./page/CreateRoomType"));
-const RoomBookingList = lazy(() => import("./page/RoomBookingList"));
 const AddRoomNumber = lazy(() => import("./page/AddRoomNumber"));
 const EditRoomNumber = lazy(() => import("./page/EditRoomNumber"));
 const AddOTARoom = lazy(() => import("./page/AddOTARoom"));
@@ -104,10 +103,7 @@ function App() {
                   path="/rooms/:roomTypeId/edit-room-number/:id"
                   element={<EditRoomNumber />}
                 />
-                <Route
-                  path="/rooms/:id/history"
-                  element={<RoomBookingList />}
-                />
+
                 <Route path="/rooms-board" element={<RoomBoard />} />
                 <Route
                   path="/room-details/:id"
