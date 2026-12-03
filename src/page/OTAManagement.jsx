@@ -75,6 +75,7 @@ export default function OTAManagement() {
     notifications,
     notiCount,
     guests,
+    guestCount,
   } = useSelector(otaManagementSelector);
 
   const businessId = useSelector(selectBusinessId);
@@ -83,6 +84,10 @@ export default function OTAManagement() {
   const [notiPage, setNotiPage] = useState(1);
   const [notiPageSize, setNotiPageSize] = useState(10);
   const [isNotiActionLoading, setIsNotiActionLoading] = useState(false);
+
+  const [guestPage, setGuestPage] = useState(1);
+  const [guestPageSize, setGuestPageSize] = useState(10);
+  const [guestSearch, setGuestSearch] = useState("");
 
   const debouncedSearchRecord = React.useMemo(
     () =>
@@ -133,10 +138,28 @@ export default function OTAManagement() {
       };
 
       dispatch(getOTANotifications(params));
-    } else if (activeTab == "guests") {
-      dispatch(getOTAGuests({ business_id: businessId }));
+    } else if (activeTab === "guests") {
+      const trimmedGuestSearch = guestSearch.trim();
+      dispatch(
+        getOTAGuests({
+          business_id: businessId,
+          offset: guestPage,
+          limit: guestPageSize,
+          ...(trimmedGuestSearch ? { search: trimmedGuestSearch } : {}),
+        }),
+      );
     }
-  }, [businessId, dispatch, activeTab, filterType, notiPage, notiPageSize]);
+  }, [
+    businessId,
+    dispatch,
+    activeTab,
+    filterType,
+    notiPage,
+    notiPageSize,
+    guestPage,
+    guestPageSize,
+    guestSearch,
+  ]);
 
   if (isPending) {
     return (
@@ -577,7 +600,30 @@ export default function OTAManagement() {
         )}
 
         {/* GUESTS TAB CONTENT */}
-        {activeTab === "guests" && <OTAGuestList guests={guests || []} />}
+        {activeTab === "guests" && (
+          <OTAGuestList
+            guests={guests || []}
+            searchTerm={guestSearch}
+            onSearchChange={(nextSearch) => {
+              setGuestSearch(nextSearch);
+              setGuestPage(1);
+            }}
+            currentPage={guestPage}
+            pageSize={guestPageSize}
+            total={Number(guestCount) || 0}
+            onPageChange={(nextPage, nextPageSize) => {
+              setGuestPage(nextPage);
+              setGuestPageSize(nextPageSize);
+            }}
+            onSelectGuest={(guestItem) => {
+              if (guestItem?.booking_id) {
+                navigate(`/booking-details/${guestItem.booking_id}`, {
+                  state: { values: { ...guestItem } },
+                });
+              }
+            }}
+          />
+        )}
 
         {/* NOTIFICATIONS TAB CONTENT */}
         {activeTab === "notifications" && (
@@ -591,9 +637,9 @@ export default function OTAManagement() {
             currentPage={notiPage}
             pageSize={notiPageSize}
             total={notiCount || 0}
-            onPageChange={(nextPage, nextSize) => {
+            onPageChange={(nextPage, nextPageSize) => {
               setNotiPage(nextPage);
-              setNotiPageSize(nextSize);
+              setNotiPageSize(nextPageSize);
             }}
             isActionLoading={isNotiActionLoading}
             onSelectBooking={(payload) => {
