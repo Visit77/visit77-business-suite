@@ -329,6 +329,28 @@ export const deleteNotification = createAsyncThunk(
   },
 );
 
+export const updateHotalOTAStatus = createAsyncThunk(
+  "otaManagement/updateHotalOTAStatus",
+  async ({ business_id, data, id }, { rejectWithValue }) => {
+    try {
+      const response = await api.patch(
+        `/api/v1/admin/bookings/${id}/hotel-ota-status/`,
+        data,
+        {
+          baseURL: BOOKING_URL,
+          headers: {
+            "X-Booking-Admin-Key": BOOKING_ADMIN_KEY,
+            "X-Booking-Business-ID": business_id,
+          },
+        },
+      );
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.response?.data || "failed");
+    }
+  },
+);
+
 const otaManagementSlice = createSlice({
   name: "otaManagement",
   initialState,

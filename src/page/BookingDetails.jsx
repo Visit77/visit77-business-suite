@@ -51,10 +51,28 @@ const BookingDetails = () => {
             </h2>
             <Tag
               color="orange"
+              variant="solid"
               className="font-semibold uppercase rounded-full px-3 py-0.5 border-none bg-orange-100 text-orange-600"
             >
               {values?.booking_status || details?.status}
             </Tag>
+            {details?.check_in_date_status === "past" ? (
+              <></>
+            ) : (
+              <>
+                {details?.hotel_ota_status == null ? (
+                  <></>
+                ) : (
+                  <Tag
+                    color="red"
+                    variant="solid"
+                    className="font-semibold uppercase rounded-full px-3 py-0.5 border-none bg-orange-100 text-orange-600"
+                  >
+                    {details?.hotel_ota_status_label}
+                  </Tag>
+                )}
+              </>
+            )}
           </div>
 
           <div className="flex justify-between items-center pt-2 border-t border-gray-50 text-sm">

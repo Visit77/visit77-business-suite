@@ -24,6 +24,7 @@ import {
   otaManagementSelector,
   readNotification,
   reopenRoomForOta,
+  updateHotalOTAStatus,
 } from "../service/otaManagementSlice";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button, message, Radio } from "antd";
@@ -207,6 +208,39 @@ export default function OTAManagement() {
     } finally {
       setIsNotiActionLoading(false);
     }
+  };
+
+  const handleConfirmBookingStatus = async ({
+    key,
+
+    setRoomBackToAvailable,
+    booking,
+  }) => {
+    try {
+      const response = await dispatch(
+        updateHotalOTAStatus({
+          id: booking.booking_id,
+          business_id: businessId,
+          data: {
+            status: key,
+            release_inventory: setRoomBackToAvailable,
+          },
+        }),
+      );
+      if (_.endsWith(response.type, "fulfilled")) {
+        message.success("Marked as Noted");
+        dispatch(
+          getOTARecord({
+            business_id: businessId,
+          }),
+        );
+      } else {
+        message.error("Failed to mark as noted");
+      }
+    } finally {
+      // setIsNotiActionLoading(false);
+    }
+    // key ("no-show" | "cancel" | "refund") အလိုက် သက်ဆိုင်ရာ action ခေါ်နိုင်ပါတယ်
   };
 
   return (
@@ -512,7 +546,10 @@ export default function OTAManagement() {
                           });
                         }}
                       >
-                        <OTABookingCard booking={room} />
+                        <OTABookingCard
+                          booking={room}
+                          onConfirmStatus={handleConfirmBookingStatus}
+                        />
                       </div>
                     ))}
                   </div>
