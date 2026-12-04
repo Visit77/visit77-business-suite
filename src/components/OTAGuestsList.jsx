@@ -24,6 +24,7 @@ export const OTAGuestList = ({
   pageSize = 10,
   total = 0,
   onPageChange,
+  isPending,
 }) => {
   const [internalSearch, setInternalSearch] = useState("");
   const activeSearch = onSearchChange ? searchTerm : internalSearch;
@@ -95,54 +96,62 @@ export const OTAGuestList = ({
           />
         </div>
       </div>
-
-      {/* Grouped Guest List */}
-      {groupedGuests.length === 0 ? (
-        <div className="bg-white border border-neutral-200 rounded-2xl p-10 text-center text-sm text-neutral-400 shadow-sm">
-          No guests found.
+      {isPending ? (
+        <div className="p-8 text-center text-slate-500 font-medium">
+          Loading...
         </div>
       ) : (
         <>
-          <div className="bg-white border border-neutral-200 rounded-2xl shadow-sm overflow-hidden">
-            {groupedGuests.map(([dateHeader, items]) => (
-              <div key={dateHeader}>
-                {/* Date Header + Count Badge */}
-                <div className="flex items-center gap-2.5 px-4 sm:px-6 py-3 bg-neutral-50/80 border-b border-neutral-200/80">
-                  <h3 className="text-sm font-bold text-neutral-800">
-                    {dateHeader}
-                  </h3>
-                  <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-xs font-bold bg-indigo-500 text-white">
-                    {items.length}
-                  </span>
-                </div>
-
-                {/* Guest Cards */}
-                <div className="divide-y divide-neutral-100">
-                  {items.map((item) => (
-                    <OTAGuestCard
-                      key={`${item.guest_id}-${item.booking_id}`}
-                      item={item}
-                      onSelectGuest={onSelectGuest}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {total > 0 && (
-            <div className="flex justify-end items-center pt-2 pb-2 px-2">
-              <Pagination
-                current={currentPage}
-                pageSize={pageSize}
-                total={total}
-                showSizeChanger
-                pageSizeOptions={["5", "10", "20", "50"]}
-                onChange={(nextPage, nextPageSize) => {
-                  onPageChange?.(nextPage, nextPageSize);
-                }}
-              />
+          {" "}
+          {/* Grouped Guest List */}
+          {groupedGuests.length === 0 ? (
+            <div className="bg-white border border-neutral-200 rounded-2xl p-10 text-center text-sm text-neutral-400 shadow-sm">
+              No guests found.
             </div>
+          ) : (
+            <>
+              <div className="bg-white border border-neutral-200 rounded-2xl shadow-sm overflow-hidden">
+                {groupedGuests.map(([dateHeader, items]) => (
+                  <div key={dateHeader}>
+                    {/* Date Header + Count Badge */}
+                    <div className="flex items-center gap-2.5 px-4 sm:px-6 py-3 bg-neutral-50/80 border-b border-neutral-200/80">
+                      <h3 className="text-sm font-bold text-neutral-800">
+                        {dateHeader}
+                      </h3>
+                      <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-xs font-bold bg-indigo-500 text-white">
+                        {items.length}
+                      </span>
+                    </div>
+
+                    {/* Guest Cards */}
+                    <div className="divide-y divide-neutral-100">
+                      {items.map((item) => (
+                        <OTAGuestCard
+                          key={`${item.guest_id}-${item.booking_id}`}
+                          item={item}
+                          onSelectGuest={onSelectGuest}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {total > 0 && (
+                <div className="flex justify-end items-center pt-2 pb-2 px-2">
+                  <Pagination
+                    current={currentPage}
+                    pageSize={pageSize}
+                    total={total}
+                    showSizeChanger
+                    pageSizeOptions={["5", "10", "20", "50"]}
+                    onChange={(nextPage, nextPageSize) => {
+                      onPageChange?.(nextPage, nextPageSize);
+                    }}
+                  />
+                </div>
+              )}
+            </>
           )}
         </>
       )}

@@ -99,15 +99,32 @@ export default function OTAManagement() {
             ...(trimmed ? { search: trimmed } : {}),
           }),
         );
-      }, 400),
+      }, 700),
+    [dispatch],
+  );
+
+  const debouncedSearchGuests = React.useMemo(
+    () =>
+      _.debounce((bizId, query, page, pageSize) => {
+        const trimmed = query.trim();
+        dispatch(
+          getOTAGuests({
+            business_id: bizId,
+            offset: page,
+            limit: pageSize,
+            ...(trimmed ? { search: trimmed } : {}),
+          }),
+        );
+      }, 700),
     [dispatch],
   );
 
   useEffect(() => {
     return () => {
       debouncedSearchRecord.cancel();
+      debouncedSearchGuests.cancel();
     };
-  }, [debouncedSearchRecord]);
+  }, [debouncedSearchRecord, debouncedSearchGuests]);
 
   useEffect(() => {
     if (activeTab === "rooms") {
@@ -158,16 +175,7 @@ export default function OTAManagement() {
     notiPageSize,
     guestPage,
     guestPageSize,
-    guestSearch,
   ]);
-
-  if (isPending) {
-    return (
-      <div className="p-8 text-center text-slate-500 font-medium">
-        Loading...
-      </div>
-    );
-  }
 
   const toggleGroup = (groupName) => {
     setCollapsedGroups((prev) => ({ ...prev, [groupName]: !prev[groupName] }));
@@ -355,190 +363,205 @@ export default function OTAManagement() {
                 </button>
               </div>
             </div>
+            {isPending ? (
+              <div className="p-8 text-center text-slate-500 font-medium">
+                Loading...
+              </div>
+            ) : (
+              <>
+                {inventoryMode == "physical_room" ? (
+                  <>
+                    {otaManagement?.room_types?.map((roomType) => {
+                      const groupId =
+                        roomType.room_type_id || roomType.room_type_name;
+                      const isCollapsed = collapsedGroups[groupId];
+                      const roomsInGroup = roomType.rooms || [];
 
-            {/* Room Groups Grid */}
-            <>
-              {inventoryMode == "physical_room" ? (
-                <>
-                  {otaManagement?.room_types?.map((roomType) => {
-                    const groupId =
-                      roomType.room_type_id || roomType.room_type_name;
-                    const isCollapsed = collapsedGroups[groupId];
-                    const roomsInGroup = roomType.rooms || [];
-
-                    return (
-                      <div key={groupId} className="space-y-3">
-                        <div
-                          onClick={() => toggleGroup(groupId)}
-                          className="flex items-center justify-between cursor-pointer select-none py-1.5 px-1 rounded-lg hover:bg-neutral-100/60 transition-colors"
-                        >
-                          <div>
-                            <h2 className="text-base sm:text-lg font-bold text-neutral-800">
-                              {roomType.room_type_name}
-                            </h2>
-                            <p className="text-xs font-semibold text-emerald-600">
-                              Selected OTA: {roomType.selected_count || 0} /
-                              Total:{" "}
-                              {roomType.total_rooms || roomsInGroup.length}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            className="p-1 text-neutral-400"
+                      return (
+                        <div key={groupId} className="space-y-3">
+                          <div
+                            onClick={() => toggleGroup(groupId)}
+                            className="flex items-center justify-between cursor-pointer select-none py-1.5 px-1 rounded-lg hover:bg-neutral-100/60 transition-colors"
                           >
-                            <HugeiconsIcon
-                              icon={
-                                isCollapsed ? ArrowDown01Icon : ArrowUp01Icon
-                              }
-                              size={20}
-                            />
-                          </button>
-                        </div>
-
-                        {!isCollapsed && (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                            {roomsInGroup.map((room) => (
-                              <OTARoomCard
-                                key={
-                                  room.physical_room_id ||
-                                  room.core_physical_room_id
+                            <div>
+                              <h2 className="text-base sm:text-lg font-bold text-neutral-800">
+                                {roomType.room_type_name}
+                              </h2>
+                              <p className="text-xs font-semibold text-emerald-600">
+                                Selected OTA: {roomType.selected_count || 0} /
+                                Total:{" "}
+                                {roomType.total_rooms || roomsInGroup.length}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              className="p-1 text-neutral-400"
+                            >
+                              <HugeiconsIcon
+                                icon={
+                                  isCollapsed ? ArrowDown01Icon : ArrowUp01Icon
                                 }
-                                room={room}
+                                size={20}
                               />
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {otaManagement?.room_types?.map((roomType) => {
-                    const groupId =
-                      roomType.room_type_id || roomType.room_type_name;
-
-                    return (
-                      <div
-                        key={groupId}
-                        className="bg-white rounded-2xl border border-neutral-200 shadow-sm hover:shadow-md transition-all duration-200 p-5 flex flex-col justify-between"
-                      >
-                        {/* Header & Stats Section */}
-                        <div className="space-y-3">
-                          {/* Room Title */}
-                          <h2 className="text-lg font-bold text-neutral-800 tracking-tight">
-                            {roomType.room_type_name}
-                          </h2>
-
-                          {/* Counts Info Badges */}
-                          <div className="flex items-center gap-4 text-xs font-medium text-neutral-600 bg-neutral-50 p-2.5 rounded-xl border border-neutral-100">
-                            <div className="flex-1">
-                              <span className="text-neutral-400 block text-[10px] uppercase font-bold tracking-wider">
-                                OTA Room
-                              </span>
-                              <span className="text-neutral-800 font-semibold text-sm">
-                                {roomType?.total_ota_rooms || 0}
-                              </span>
-                            </div>
-                            <div className="w-px h-6 bg-neutral-200" />
-                            <div className="flex-1">
-                              <span className="text-neutral-400 block text-[10px] uppercase font-bold tracking-wider">
-                                Booking
-                              </span>
-                              <span className="text-blue-600 font-semibold text-sm">
-                                {roomType?.booked_rooms || 0}
-                              </span>
-                            </div>
+                            </button>
                           </div>
 
-                          {/* Close Condition Status Alert Box */}
-                          {roomType?.close_conditions?.length > 0 && (
-                            <>
-                              {roomType?.close_conditions?.map(
-                                (condition, idx) => {
-                                  return (
-                                    <div
-                                      key={condition?.id || idx}
-                                      className="mt-3 p-3 bg-red-50/70 border border-red-100 rounded-xl space-y-2"
-                                    >
-                                      <div className="flex justify-between items-center">
-                                        <span className="text-xs font-medium text-red-700">
-                                          Close Condition:{" "}
-                                          <strong className="font-bold">
-                                            {condition?.closed_room_count} Rooms
-                                          </strong>
-                                        </span>
-                                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-600 text-white shadow-xs">
-                                          Closed
-                                        </span>
-                                      </div>
-
-                                      {/* Action Links for Closed State */}
-                                      <div className="flex items-center justify-between pt-1 border-t border-red-100/60">
-                                        <button
-                                          type="button"
-                                          onClick={() => {
-                                            setSelectedRoomType(roomType);
-                                            setIsReopenModal(true);
-                                          }}
-                                          className="text-xs font-bold text-emerald-600 hover:text-emerald-700 hover:underline transition-colors cursor-pointer"
-                                        >
-                                          Reopen
-                                        </button>
-
-                                        <button
-                                          type="button"
-                                          onClick={() => {
-                                            setSelectedRoomType(roomType);
-                                            setIsModalOpen(true);
-                                          }}
-                                          className="p-1 text-red-500 hover:text-red-700 hover:bg-red-100/50 rounded-lg transition-colors cursor-pointer"
-                                          title="Delete condition"
-                                        >
-                                          <HugeiconsIcon
-                                            icon={Delete02Icon}
-                                            size={16}
-                                          />
-                                        </button>
-                                      </div>
-                                    </div>
-                                  );
-                                },
-                              )}
-                            </>
+                          {!isCollapsed && (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                              {roomsInGroup.map((room) => (
+                                <OTARoomCard
+                                  key={
+                                    room.physical_room_id ||
+                                    room.core_physical_room_id
+                                  }
+                                  room={room}
+                                />
+                              ))}
+                            </div>
                           )}
                         </div>
+                      );
+                    })}
+                  </>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {otaManagement?.room_types?.map((roomType) => {
+                      const groupId =
+                        roomType.room_type_id || roomType.room_type_name;
 
-                        {/* Card Footer Actions */}
-                        <div className="pt-4 mt-4 border-t border-neutral-100 flex items-center justify-end gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedRoomType(roomType);
-                              setIsAddRoomOpen(true);
-                            }}
-                            className="flex-1 sm:flex-none px-4 py-2 text-xs font-semibold text-blue-600 bg-blue-50/80 hover:bg-blue-100/80 border border-blue-200/60 rounded-xl transition-all cursor-pointer text-center"
-                          >
-                            + Add Room
-                          </button>
+                      return (
+                        <div
+                          key={groupId}
+                          className="bg-white rounded-2xl border border-neutral-200 shadow-sm hover:shadow-md transition-all duration-200 p-5 flex flex-col justify-between"
+                        >
+                          {/* Header & Stats Section */}
+                          <div className="space-y-3">
+                            {/* Room Title */}
+                            <h2 className="text-lg font-bold text-neutral-800 tracking-tight">
+                              {roomType.room_type_name}
+                            </h2>
 
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedRoomType(roomType);
-                              setIsCloseModalOpen(true);
-                            }}
-                            className="flex-1 sm:flex-none px-4 py-2 text-xs font-semibold text-rose-600 bg-rose-50/80 hover:bg-rose-100/80 border border-rose-200/60 rounded-xl transition-all cursor-pointer text-center"
-                          >
-                            Close Room
-                          </button>
+                            {/* Counts Info Badges */}
+                            <div className="flex items-center gap-4 text-xs font-medium text-neutral-600 bg-neutral-50 p-2.5 rounded-xl border border-neutral-100">
+                              <div className="flex-1">
+                                <span className="text-neutral-400 block text-[10px] uppercase font-bold tracking-wider">
+                                  OTA Room
+                                </span>
+                                <span className="text-neutral-800 font-semibold text-sm">
+                                  {roomType?.total_ota_rooms || 0}
+                                </span>
+                              </div>
+                              <div className="w-px h-6 bg-neutral-200" />
+                              <div className="flex-1">
+                                <span className="text-neutral-400 block text-[10px] uppercase font-bold tracking-wider">
+                                  Booking
+                                </span>
+                                <span className="text-blue-600 font-semibold text-sm">
+                                  {roomType?.booked_rooms || 0}
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* Close Condition Status Alert Box */}
+                            {roomType?.close_conditions?.length > 0 && (
+                              <>
+                                {roomType?.close_conditions?.map(
+                                  (condition, idx) => {
+                                    return (
+                                      <div
+                                        key={condition?.id || idx}
+                                        className="mt-3 p-3 bg-red-50/70 border border-red-100 rounded-xl space-y-2"
+                                      >
+                                        <div className="flex justify-between items-center">
+                                          <span className="text-xs font-medium text-red-700">
+                                            Close Condition:{" "}
+                                            <strong className="font-bold">
+                                              {condition?.closed_room_count}{" "}
+                                              Rooms
+                                            </strong>
+                                          </span>
+                                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-600 text-white shadow-xs">
+                                            Closed
+                                          </span>
+                                        </div>
+                                        {condition?.closure_mode ==
+                                          "scheduled" && (
+                                          <div className=" text-xs font-medium my-2">
+                                            {condition?.start_date} to&nbsp;
+                                            {condition?.end_date}
+                                          </div>
+                                        )}
+
+                                        {/* Action Links for Closed State */}
+                                        <div className="flex items-center justify-between pt-1 border-t border-red-100/60">
+                                          {condition?.closure_mode !=
+                                            "scheduled" && (
+                                            <button
+                                              type="button"
+                                              onClick={() => {
+                                                setSelectedRoomType(condition);
+                                                setIsReopenModal(true);
+                                              }}
+                                              className="text-xs font-bold text-emerald-600 hover:text-emerald-700 hover:underline transition-colors cursor-pointer"
+                                            >
+                                              Reopen
+                                            </button>
+                                          )}
+
+                                          <button
+                                            type="button"
+                                            onClick={() => {
+                                              setSelectedRoomType(condition);
+                                              setIsModalOpen(true);
+                                            }}
+                                            className="p-1 text-red-500 hover:text-red-700 hover:bg-red-100/50 rounded-lg transition-colors cursor-pointer"
+                                            title="Delete condition"
+                                          >
+                                            <HugeiconsIcon
+                                              icon={Delete02Icon}
+                                              size={16}
+                                            />
+                                          </button>
+                                        </div>
+                                      </div>
+                                    );
+                                  },
+                                )}
+                              </>
+                            )}
+                          </div>
+
+                          {/* Card Footer Actions */}
+                          <div className="pt-4 mt-4 border-t border-neutral-100 flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedRoomType(roomType);
+                                setIsAddRoomOpen(true);
+                              }}
+                              className="flex-1 sm:flex-none px-4 py-2 text-xs font-semibold text-blue-600 bg-blue-50/80 hover:bg-blue-100/80 border border-blue-200/60 rounded-xl transition-all cursor-pointer text-center"
+                            >
+                              + Add Room
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedRoomType(roomType);
+                                setIsCloseModalOpen(true);
+                              }}
+                              className="flex-1 sm:flex-none px-4 py-2 text-xs font-semibold text-rose-600 bg-rose-50/80 hover:bg-rose-100/80 border border-rose-200/60 rounded-xl transition-all cursor-pointer text-center"
+                            >
+                              Close Room
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
+            )}
           </div>
         )}
 
@@ -565,53 +588,63 @@ export default function OTAManagement() {
                 className="w-full bg-white border border-neutral-200 rounded-2xl pl-11 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 shadow-sm transition-all"
               />
             </div>
-
-            <div className="space-y-8">
-              {recordData?.map((group) => (
-                <div key={group?.check_in} className="space-y-3">
-                  <h3 className="text-sm sm:text-base font-bold text-neutral-800">
-                    {group?.check_in}
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {group?.rooms?.map((room) => (
-                      <div
-                        key={room?.id}
-                        onClick={() => {
-                          navigate(`/booking-details/${room?.booking_id}`, {
-                            state: {
-                              values: {
-                                ...room,
+            {isPending ? (
+              <div className="p-8 text-center text-slate-500 font-medium">
+                Loading...
+              </div>
+            ) : (
+              <div className="space-y-8">
+                {recordData?.map((group) => (
+                  <div key={group?.check_in} className="space-y-3">
+                    <h3 className="text-sm sm:text-base font-bold text-neutral-800">
+                      {group?.check_in}
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {group?.rooms?.map((room) => (
+                        <div
+                          key={room?.id}
+                          onClick={() => {
+                            navigate(`/booking-details/${room?.booking_id}`, {
+                              state: {
+                                values: {
+                                  ...room,
+                                },
                               },
-                            },
-                          });
-                        }}
-                      >
-                        <OTABookingCard
-                          booking={room}
-                          onConfirmStatus={handleConfirmBookingStatus}
-                        />
-                      </div>
-                    ))}
+                            });
+                          }}
+                        >
+                          <OTABookingCard
+                            booking={room}
+                            onConfirmStatus={handleConfirmBookingStatus}
+                          />
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
         {/* GUESTS TAB CONTENT */}
         {activeTab === "guests" && (
           <OTAGuestList
+            isPending={isPending}
             guests={guests || []}
             searchTerm={guestSearch}
             onSearchChange={(nextSearch) => {
               setGuestSearch(nextSearch);
               setGuestPage(1);
+              if (activeTab === "guests") {
+                debouncedSearchGuests(businessId, nextSearch, 1, guestPageSize);
+              }
             }}
             currentPage={guestPage}
             pageSize={guestPageSize}
             total={Number(guestCount) || 0}
             onPageChange={(nextPage, nextPageSize) => {
+              debouncedSearchGuests.cancel();
               setGuestPage(nextPage);
               setGuestPageSize(nextPageSize);
             }}
@@ -621,6 +654,7 @@ export default function OTAManagement() {
         {/* NOTIFICATIONS TAB CONTENT */}
         {activeTab === "notifications" && (
           <OTANotificationList
+            isPending={isPending}
             notifications={notifications || []}
             filterType={filterType}
             onFilterChange={(nextFilter) => {
@@ -694,7 +728,7 @@ export default function OTAManagement() {
           setIsDeleting(true);
           dispatch(
             deleteRoomForOta({
-              id: selectedRoomType?.close_conditions?.[0]?.id,
+              id: selectedRoomType?.id,
               business_id: businessId,
             }),
           )
@@ -727,7 +761,7 @@ export default function OTAManagement() {
           setIsReopen(true);
           dispatch(
             reopenRoomForOta({
-              id: selectedRoomType?.close_conditions?.[0]?.id,
+              id: selectedRoomType?.id,
               business_id: businessId,
             }),
           )

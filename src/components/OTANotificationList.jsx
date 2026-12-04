@@ -27,6 +27,7 @@ export const OTANotificationList = ({
   pageSize = 10,
   total = 0,
   onPageChange,
+  isPending,
 }) => {
   const [confirmState, setConfirmState] = useState({
     open: false,
@@ -117,58 +118,64 @@ export const OTANotificationList = ({
           </button>
         </Dropdown>
       </div>
-
-      {groupedNotifications.length === 0 ? (
-        <div className="p-10 text-center text-sm text-neutral-400">
-          No notifications found.
+      {isPending ? (
+        <div className="p-8 text-center text-slate-500 font-medium">
+          Loading...
         </div>
       ) : (
         <>
-          {groupedNotifications.map(([dateHeader, items]) => (
-            <div key={dateHeader} className="my-2">
-              {/* Date Section Header */}
-              <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 bg-neutral-50/70 border-b border-neutral-200/80">
-                <h3 className="text-sm sm:text-base font-bold text-neutral-800">
-                  {dateHeader}
-                </h3>
-              </div>
+          {groupedNotifications.length === 0 ? (
+            <div className="p-10 text-center text-sm text-neutral-400">
+              No notifications found.
+            </div>
+          ) : (
+            <>
+              {groupedNotifications.map(([dateHeader, items]) => (
+                <div key={dateHeader} className="my-2">
+                  {/* Date Section Header */}
+                  <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 bg-neutral-50/70 border-b border-neutral-200/80">
+                    <h3 className="text-sm sm:text-base font-bold text-neutral-800">
+                      {dateHeader}
+                    </h3>
+                  </div>
 
-              {/* Notification Items under this Date */}
-              <div className="divide-y divide-neutral-100">
-                {items.map((item) => (
-                  <OTANotificationCard
-                    key={item.id}
-                    item={item}
-                    onSelectBooking={onSelectBooking}
-                    onRequestMarkAsNoted={(targetItem) =>
-                      openConfirmModal("mark_as_noted", targetItem)
-                    }
-                    onRequestRemove={(targetItem) =>
-                      openConfirmModal("remove_notification", targetItem)
-                    }
+                  {/* Notification Items under this Date */}
+                  <div className="divide-y divide-neutral-100">
+                    {items.map((item) => (
+                      <OTANotificationCard
+                        key={item.id}
+                        item={item}
+                        onSelectBooking={onSelectBooking}
+                        onRequestMarkAsNoted={(targetItem) =>
+                          openConfirmModal("mark_as_noted", targetItem)
+                        }
+                        onRequestRemove={(targetItem) =>
+                          openConfirmModal("remove_notification", targetItem)
+                        }
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+
+              {total > 0 && (
+                <div className="flex justify-end items-center pt-4 pb-2 px-2">
+                  <Pagination
+                    current={currentPage}
+                    pageSize={pageSize}
+                    total={total}
+                    showSizeChanger
+                    pageSizeOptions={["10", "20", "50"]}
+                    onChange={(page, nextPageSize) => {
+                      onPageChange?.(page, nextPageSize);
+                    }}
                   />
-                ))}
-              </div>
-            </div>
-          ))}
-
-          {total > 0 && (
-            <div className="flex justify-end items-center pt-4 pb-2 px-2">
-              <Pagination
-                current={currentPage}
-                pageSize={pageSize}
-                total={total}
-                showSizeChanger
-                pageSizeOptions={["10", "20", "50"]}
-                onChange={(page, nextPageSize) => {
-                  onPageChange?.(page, nextPageSize);
-                }}
-              />
-            </div>
+                </div>
+              )}
+            </>
           )}
         </>
       )}
-
       <OTANotificationConfirmModal
         open={confirmState.open}
         onClose={closeConfirmModal}
