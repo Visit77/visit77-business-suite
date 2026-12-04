@@ -156,8 +156,14 @@ const MealPlanList = () => {
 
                             {/* Price Info */}
                             <p className="text-gray-600! text-sm! m-0!">
-                              - Local — {item.local_base_currency}{" "}
+                              - For Local — {item.local_base_currency}{" "}
                               {item.local_base_price}, Foreigner — USD{" "}
+                              {item.local_usd_display_price}
+                            </p>
+
+                            <p className="text-gray-600! text-sm! m-0!">
+                              - For Foreign — {item.local_base_currency}{" "}
+                              {item.foreign_base_price}, Foreigner — USD{" "}
                               {item.foreign_usd_display_price}
                             </p>
 
@@ -277,7 +283,11 @@ const MealPlanList = () => {
                                 {item.name}- {item?.local_base_currency}{" "}
                                 {item.effective_local_base_price}
                               </p>
-
+                              <p className="text-gray-600! text-sm! m-0!">
+                                - For Foreign — {item.local_base_currency}{" "}
+                                {item.foreign_base_price}, Foreigner — USD{" "}
+                                {item.foreign_usd_display_price}
+                              </p>
                               {/* Service Duration */}
                               <>
                                 {item?.components?.map((obj) => {
