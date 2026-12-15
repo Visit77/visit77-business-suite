@@ -29,6 +29,7 @@ import {
   Restaurant01Icon,
   Shield01Icon,
   TaskEdit01Icon,
+  Clock01Icon,
 } from "@hugeicons/core-free-icons";
 import LanguageSelect from "./LanguageSelect";
 
@@ -83,6 +84,13 @@ const ROUTE_CONFIG = [
     label: "Meal Plan",
     breadcrumb: "Meal Plan",
     icon: <HugeiconsIcon icon={Restaurant01Icon} />,
+  },
+  {
+    path: "/hourly-packages",
+    key: "/hourly-packages",
+    label: "Hourly Packages",
+    breadcrumb: "Hourly Packages",
+    icon: <HugeiconsIcon icon={Clock01Icon} />,
   },
   {
     path: "/ota-revenue/add-room",

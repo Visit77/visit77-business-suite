@@ -34,6 +34,9 @@ import PetPolicy from "./page/PetPolicy";
 import SmokingCondition from "./page/SmokingPolicy";
 import ChildPolicy from "./page/ChildPolicy";
 import GeneralDescription from "./page/GeneralDescription";
+import HourlyPackageList from "./page/HourlyPackageList";
+import CreateHourlyPackage from "./page/CreateHourlyPackage";
+import EditHourlyPackage from "./page/EditHourlyPackage";
 
 const CreateBuildingAndArea = lazy(
   () => import("./page/CreateBuildingAndArea"),
@@ -203,6 +206,18 @@ function App() {
                 <Route
                   path="/general-description"
                   element={<GeneralDescription />}
+                />
+                <Route
+                  path="/hourly-packages"
+                  element={<HourlyPackageList />}
+                />
+                <Route
+                  path="/hourly-packages/create"
+                  element={<CreateHourlyPackage />}
+                />
+                <Route
+                  path="/hourly-packages/:id/update"
+                  element={<EditHourlyPackage />}
                 />
               </Route>
             </Route>
