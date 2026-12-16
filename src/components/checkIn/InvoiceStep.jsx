@@ -3,12 +3,12 @@ import { Select, Button, message } from "antd";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 
-import { selectBusinessId } from "../../service/businessSlice";
+import { selectBusinessId } from "../../store/slices/businessSlice";
 import _ from "lodash";
 import {
   bookingPayment,
   finalVerifiedCheckIn,
-} from "../../service/actionSlice";
+} from "../../store/slices/actionSlice";
 import { InvoiceTable } from "./InvoiceTable";
 import {
   getCheckInSession,

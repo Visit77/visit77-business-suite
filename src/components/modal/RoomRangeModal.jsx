@@ -12,7 +12,7 @@ const RoomRangeModal = ({
   const isEditMode = Boolean(initialData?.id);
 
   const localMmk = Form.useWatch("local_base_price", form);
-  const localUsd = Form.useWatch("local_usd_price", form);
+  const _localUsd = Form.useWatch("local_usd_price", form);
 
   const isLocalFilled =
     localMmk !== null && localMmk !== undefined && localMmk !== "";

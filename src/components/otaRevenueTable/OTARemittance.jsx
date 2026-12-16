@@ -2,12 +2,12 @@ import React, { useState } from "react";
 import { Button, Card, Input, message } from "antd";
 import { CheckCheckIcon, Download01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { handleDownload } from "../../utils/utils";
-import { getRemittanceFile } from "../../service/otaRevenueSlice";
+import { handleDownload } from "../../utils/helpers";
+import { getRemittanceFile } from "../../store/slices/otaRevenueSlice";
 import _ from "lodash";
 import { useDispatch, useSelector } from "react-redux";
-import { selectBusinessId } from "../../service/businessSlice";
-import CheckerPayeeModals from "../modal/CheckerPayeeModals";
+import { selectBusinessId } from "../../store/slices/businessSlice";
+import CheckerPayeeModals from "../modal/checkerPayee/CheckerPayeeModals";
 
 const formatDate = (dateString) => {
   if (!dateString) return "";

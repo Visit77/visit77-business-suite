@@ -8,9 +8,9 @@ import {
 } from "@ant-design/icons";
 import { Outlet, Link, useLocation, useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { API_URL, BUSINESS_LABEL, TOKEN_LABEL } from "../variables/constants";
+import { API_URL, BUSINESS_LABEL, TOKEN_LABEL } from "../constants";
 import logo from "../assets/v77_logo.png";
-import { businessSelector } from "../service/businessSlice";
+import { businessSelector } from "../store/slices/businessSlice";
 import LogoutModal from "./modal/LogoutModal";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {

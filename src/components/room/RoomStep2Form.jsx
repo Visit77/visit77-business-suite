@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import { Form, Checkbox, Button, Modal, Input } from "antd";
 import {
   PlusOutlined,
@@ -7,11 +7,11 @@ import {
   CloseOutlined,
 } from "@ant-design/icons";
 import { useSelector } from "react-redux";
-import { bathTypesSelector } from "../../service/bathTypeSlice";
-import { bedTypesSelector } from "../../service/bedTypeSlice";
-import { roomViewSelector } from "../../service/roomViewSlice";
-import { roomAmenitySelector } from "../../service/roomAmenitySlice";
-import { roomPoliciesSelector } from "../../service/roomPoliciesSlice";
+import { bathTypesSelector } from "../../store/slices/bathTypeSlice";
+import { bedTypesSelector } from "../../store/slices/bedTypeSlice";
+import { roomViewSelector } from "../../store/slices/roomViewSlice";
+import { roomAmenitySelector } from "../../store/slices/roomAmenitySlice";
+import { roomPoliciesSelector } from "../../store/slices/roomPoliciesSlice";
 
 const RoomStep2Form = ({ form }) => {
   // Form Values Watchers

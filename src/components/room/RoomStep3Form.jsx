@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Form, Input, Checkbox, Select, Radio } from "antd";
 import { useDispatch, useSelector } from "react-redux";
-import { getMealPlan, mealPlanSelector } from "../../service/mealPlanSlice";
+import { getMealPlan, mealPlanSelector } from "../../store/slices/mealPlanSlice";
 
 const RoomStep3Form = ({ form, businessId }) => {
   const extra_bed_available = Form.useWatch("extra_bed_available", form);
@@ -50,8 +50,7 @@ const RoomStep3Form = ({ form, businessId }) => {
     }
   }, [breakfastPlanType, businessId, dispatch]);
 
-  const { data: mealPlan, isPending: isStandardPending } =
-    useSelector(mealPlanSelector);
+  const { data: mealPlan } = useSelector(mealPlanSelector);
 
   return (
     <div className="space-y-4">
@@ -161,9 +160,9 @@ const RoomStep3Form = ({ form, businessId }) => {
           >
             <Select disabled={!extraBedAvailable} className="w-20 h-9 text-xs">
               {[1, 2, 3, 4, 5].map((num) => (
-                <Option key={num} value={String(num)}>
+                <Select.Option key={num} value={String(num)}>
                   {num}
-                </Option>
+                </Select.Option>
               ))}
             </Select>
           </Form.Item>

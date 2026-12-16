@@ -1,5 +1,5 @@
 import axios from "axios";
-import { API_URL, TOKEN_LABEL } from "../variables/constants";
+import { API_URL, TOKEN_LABEL } from "../constants";
 import { showApiError } from "../utils/apiErrorHandler";
 
 const api = axios.create({

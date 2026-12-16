@@ -2,7 +2,7 @@ import React from "react";
 import { Dropdown, Tag } from "antd";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { MoreVerticalCircle01Icon } from "@hugeicons/core-free-icons";
-import { DEFAULT_MENU_ITEMS } from "../../utils/utils";
+import { DEFAULT_MENU_ITEMS } from "../../utils/helpers";
 
 export const OTABookingStatusDropdown = ({
   booking,

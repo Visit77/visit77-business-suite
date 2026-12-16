@@ -9,9 +9,9 @@ import { Dropdown, message } from "antd";
 import {
   manageOTARoom,
   updateSaleStatus,
-} from "../../service/otaManagementSlice";
+} from "../../store/slices/otaManagementSlice";
 import { useDispatch, useSelector } from "react-redux";
-import { selectBusinessId } from "../../service/businessSlice";
+import { selectBusinessId } from "../../store/slices/businessSlice";
 import _ from "lodash";
 import { useNavigate } from "react-router-dom";
 

@@ -1,6 +1,6 @@
 import React from "react";
 import { Navigate, Outlet } from "react-router-dom";
-import { TOKEN_LABEL } from "../variables/constants";
+import { TOKEN_LABEL } from "../constants";
 
 const ProtectedRoute = () => {
   const token = localStorage.getItem(TOKEN_LABEL);

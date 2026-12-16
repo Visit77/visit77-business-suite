@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Modal, Form, Checkbox, Spin, Button, Empty } from "antd";
 import { useDispatch, useSelector } from "react-redux";
-import { getFacility, facilitySelector } from "../../service/facilitySlice";
+import { getFacility, facilitySelector } from "../../store/slices/facilitySlice";
 
 const FacilitySelectModal = ({
   open,

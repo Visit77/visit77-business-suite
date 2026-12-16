@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { Button, message, Modal } from "antd";
+import { message, Modal } from "antd";
 import { useDispatch, useSelector } from "react-redux";
-import { selectBusinessId } from "../../service/businessSlice";
-import { checkOutRoom } from "../../service/actionSlice";
-import { getOneRoom } from "../../service/roomBoardSlice";
+import { selectBusinessId } from "../../store/slices/businessSlice";
+import { checkOutRoom } from "../../store/slices/actionSlice";
+import { getOneRoom } from "../../store/slices/roomBoardSlice";
 import _ from "lodash";
 import moment from "moment";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -42,7 +42,7 @@ const CheckOutModal = ({
       });
 
       setIsCheckOutModalOpen(false);
-    } catch (error) {
+    } catch {
       //   message.error("တစ်ခုခု မှားယွင်းနေပါသည်။");
     } finally {
       setLoading(false);

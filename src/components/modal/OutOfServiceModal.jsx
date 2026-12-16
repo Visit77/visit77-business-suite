@@ -2,9 +2,9 @@ import React, { useState } from "react";
 import { Modal, Form, Input, message } from "antd";
 import { useDispatch, useSelector } from "react-redux";
 import _ from "lodash";
-import { updateRoomStatus } from "../../service/actionSlice";
-import { selectBusinessId } from "../../service/businessSlice";
-import { getOneRoom } from "../../service/roomBoardSlice";
+import { updateRoomStatus } from "../../store/slices/actionSlice";
+import { selectBusinessId } from "../../store/slices/businessSlice";
+import { getOneRoom } from "../../store/slices/roomBoardSlice";
 import moment from "moment";
 
 const OutOfServiceModal = ({ isModalOpen, setIsModalOpen, id }) => {
@@ -44,7 +44,7 @@ const OutOfServiceModal = ({ isModalOpen, setIsModalOpen, id }) => {
 
           form.resetFields();
           setIsModalOpen(false);
-        } catch (error) {
+        } catch {
           // message.error("တစ်ခုခု မှားယွင်းနေပါသည်။");
         } finally {
           setLoading(false);

@@ -7,14 +7,14 @@ import {
   getOneBusiness,
   selectBusinessId,
   selectIsBusinessReady,
-} from "../service/businessSlice";
-import { BUSINESS_LABEL } from "../variables/constants";
-import { base64UrlDecode } from "../utils/utils";
+} from "../store/slices/businessSlice";
+import { BUSINESS_LABEL } from "../constants";
+import { base64UrlDecode } from "../utils/helpers";
 
 const BusinessGate = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { isPending, hasError } = useSelector(businessSelector);
+  const { hasError } = useSelector(businessSelector);
   const businessId = useSelector(selectBusinessId);
   const isBusinessReady = useSelector(selectIsBusinessReady);
 

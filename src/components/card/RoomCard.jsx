@@ -9,13 +9,13 @@ import {
   RightOutlined,
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
-import { API_URL } from "../../variables/constants";
+import { API_URL } from "../../constants";
 import DeleteConfirmModal from "../modal/DeleteConfirmModal";
 import { useDispatch, useSelector } from "react-redux";
 import _ from "lodash";
-import { deleteRoomType, getRoomType } from "../../service/roomTypeSlice";
-import { deletePhysicalRoom } from "../../service/physicalRoomSlice";
-import { selectBusinessId } from "../../service/businessSlice";
+import { deleteRoomType, getRoomType } from "../../store/slices/roomTypeSlice";
+import { deletePhysicalRoom } from "../../store/slices/physicalRoomSlice";
+import { selectBusinessId } from "../../store/slices/businessSlice";
 
 const RoomCard = ({ room }) => {
   const navigate = useNavigate();

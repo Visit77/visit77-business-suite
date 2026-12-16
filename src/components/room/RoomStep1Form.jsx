@@ -1,14 +1,14 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Form, Input, Select, Button, Upload, message } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
 import { useDispatch, useSelector } from "react-redux";
-import { roomBuildTypesSelector } from "../../service/roomBuildTypesSlice";
-import { roomStandardSelector } from "../../service/roomStandardSlice";
+import { roomBuildTypesSelector } from "../../store/slices/roomBuildTypesSlice";
+import { roomStandardSelector } from "../../store/slices/roomStandardSlice";
 import { useParams } from "react-router-dom";
-import { bulkDeleteImage } from "../../service/roomTypeSlice";
+import { bulkDeleteImage } from "../../store/slices/roomTypeSlice";
 import _ from "lodash";
 import heic2any from "heic2any";
-import { compressImageToMaxSize, MAX_FILE_SIZE_BYTES } from "../../utils/utils";
+import { compressImageToMaxSize, MAX_FILE_SIZE_BYTES } from "../../utils/helpers";
 
 const { TextArea } = Input;
 
@@ -20,9 +20,8 @@ const RoomStep1Form = ({
   setIsLoading,
 }) => {
   const { id } = useParams();
-  const { data: buildTypes, isPending } = useSelector(roomBuildTypesSelector);
-  const { data: standards, isPending: isStandardPending } =
-    useSelector(roomStandardSelector);
+  const { data: buildTypes } = useSelector(roomBuildTypesSelector);
+  const { data: standards } = useSelector(roomStandardSelector);
 
   const buildTypesOption = buildTypes?.map((type) => {
     return {
@@ -298,8 +297,8 @@ const RoomStep1Form = ({
             className="mb-0"
           >
             <Select className="h-10 text-xs">
-              <Option value="sqft">sqft</Option>
-              <Option value="sqm">sqm</Option>
+              <Select.Option value="sqft">sqft</Select.Option>
+              <Select.Option value="sqm">sqm</Select.Option>
             </Select>
           </Form.Item>
         </div>

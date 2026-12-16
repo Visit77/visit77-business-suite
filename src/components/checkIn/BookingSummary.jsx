@@ -1,15 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { Radio, Checkbox, Button, message } from "antd";
-import { bookingSelector, getBookingDetails } from "../../service/bookingSlice";
+import { bookingSelector, getBookingDetails } from "../../store/slices/bookingSlice";
 import { useDispatch, useSelector } from "react-redux";
-import { selectBusinessId } from "../../service/businessSlice";
+import { selectBusinessId } from "../../store/slices/businessSlice";
 import PageLoading from "../PageLoading";
 import {
   getMealPlan,
   getMealPlanForPackage,
   mealPlanSelector,
-} from "../../service/mealPlanSlice";
-import { updateCheckInInfo } from "../../service/actionSlice";
+} from "../../store/slices/mealPlanSlice";
+import { updateCheckInInfo } from "../../store/slices/actionSlice";
 import _ from "lodash";
 import { useParams } from "react-router-dom";
 import {
@@ -422,7 +422,7 @@ const BookingSummary = ({ booking, onNext, onBack, guest_market }) => {
               <p className="text-[11px] text-neutral-600 font-medium">
                 {pkg.components?.map((meal) => {
                   return (
-                    <div>
+                    <div key={meal?.id}>
                       <span className="mr-1.5 text-xs">🍽️</span>
 
                       {meal?.meal_windows?.breakfast && (

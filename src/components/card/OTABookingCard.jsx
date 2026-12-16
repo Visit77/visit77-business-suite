@@ -10,7 +10,7 @@ import {
 import moment from "moment";
 import { ConfirmBookingStatusModal } from "../ota/ConfirmBookingStatusModal";
 import { OTABookingStatusDropdown } from "../ota/OTABookingStatusDropdown";
-import { STATUS_CONFIG } from "../../utils/utils";
+import { STATUS_CONFIG } from "../../utils/helpers";
 
 export const OTABookingCard = ({
   booking,

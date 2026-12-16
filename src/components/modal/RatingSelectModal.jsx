@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Modal, Form, Radio, Button } from "antd";
-import { ratingOption } from "../../utils/utils";
+import { ratingOption } from "../../utils/helpers";
 
 const RatingSelectModal = ({
   open,

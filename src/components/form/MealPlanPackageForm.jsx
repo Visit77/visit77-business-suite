@@ -1,8 +1,8 @@
 import React, { useEffect } from "react";
 import { Form, Checkbox, Input, Button } from "antd";
 import { useDispatch, useSelector } from "react-redux";
-import { selectBusinessId } from "../../service/businessSlice";
-import { getMealPlan, mealPlanSelector } from "../../service/mealPlanSlice";
+import { selectBusinessId } from "../../store/slices/businessSlice";
+import { getMealPlan, mealPlanSelector } from "../../store/slices/mealPlanSlice";
 
 const MealPlanPackageForm = ({
   form,

@@ -5,7 +5,7 @@ import {
   FCM_TOKEN_LABEL,
   REFRESH_TOKEN_LABEL,
   TOKEN_LABEL,
-} from "../variables/constants";
+} from "../constants";
 
 export const parseApiError = (error) => {
   const data = error?.response?.data;

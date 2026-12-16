@@ -3,7 +3,7 @@ import { Button, message } from "antd";
 import _ from "lodash";
 import { InvoiceTable } from "./InvoiceTable";
 import { useNavigate, useParams } from "react-router-dom";
-import { BOOKING_URL } from "../../variables/constants";
+import { BOOKING_URL } from "../../constants";
 import { clearCheckInSession } from "../../utils/checkInPersistence";
 
 const Receipt = ({ booking }) => {

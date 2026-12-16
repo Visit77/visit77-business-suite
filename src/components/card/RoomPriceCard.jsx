@@ -2,7 +2,7 @@ import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Collapse } from "antd";
 import dayjs from "dayjs";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 const hasValue = (val) => val !== null && val !== undefined && val !== "";
 
@@ -71,15 +71,20 @@ export const RoomPriceCard = ({
     hasValue(data?.extra_bed_foreign_usd_price),
   );
 
-  const seasonalRates = Array.isArray(data?.seasonal_rates)
-    ? data.seasonal_rates
-    : [];
+  const seasonalRates = useMemo(
+    () => (Array.isArray(data?.seasonal_rates) ? data.seasonal_rates : []),
+    [data?.seasonal_rates],
+  );
 
-  const discounts = Array.isArray(data?.discounts) ? data.discounts : [];
+  const discounts = useMemo(
+    () => (Array.isArray(data?.discounts) ? data.discounts : []),
+    [data?.discounts],
+  );
 
-  const upcomingRates = Array.isArray(data?.upcoming_rates)
-    ? data.upcoming_rates
-    : [];
+  const upcomingRates = useMemo(
+    () => (Array.isArray(data?.upcoming_rates) ? data.upcoming_rates : []),
+    [data?.upcoming_rates],
+  );
 
   const [isRegularOpen, setIsRegularOpen] = useState(hasPriceData);
   const [isExtraBedOpen, setIsExtraBedOpen] = useState(false);

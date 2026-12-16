@@ -1,10 +1,9 @@
 import React from "react";
 import {
-  EnvironmentOutlined,
   ArrowRightOutlined,
   BankOutlined,
 } from "@ant-design/icons";
-import { API_URL } from "../../variables/constants";
+import { API_URL } from "../../constants";
 
 const BusinessCard = ({ business, onSelect }) => {
   return (

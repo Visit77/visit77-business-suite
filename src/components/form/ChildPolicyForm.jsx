@@ -1,5 +1,5 @@
 import { Checkbox, Form, Input, Radio, Select } from "antd";
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 
 const CHARGE_TYPE_OPTIONS = [
   { value: "free", label: "Free of Charge" },
@@ -24,43 +24,46 @@ export const ChildPolicyForm = ({
   const betweenEnabled = Form.useWatch(["between_rule", "enabled"], form);
   const aboveEnabled = Form.useWatch(["above_rule", "enabled"], form);
 
-  const normalizedInitialValues = {
-    under_rule: {
-      enabled: initialValues?.under_rule?.enabled ?? true,
-      age_to: initialValues?.under_rule?.age_to ?? 4,
-      charge_type: initialValues?.under_rule?.charge_type ?? "free",
-    },
-    between_rule: {
-      enabled: initialValues?.between_rule?.enabled ?? true,
-      age_from: initialValues?.between_rule?.age_from ?? 5,
-      age_to: initialValues?.between_rule?.age_to ?? 13,
-      charge_type:
-        initialValues?.between_rule?.charge_type ?? "half_adult_rate",
-    },
-    above_rule: {
-      enabled: initialValues?.above_rule?.enabled ?? true,
-      age_from: initialValues?.above_rule?.age_from ?? 14,
-      charge_type: initialValues?.above_rule?.charge_type ?? "same_as_adult",
-    },
-    additional_conditions: initialValues?.additional_conditions ?? "",
-  };
+  const normalizedInitialValues = useMemo(
+    () => ({
+      under_rule: {
+        enabled: initialValues?.under_rule?.enabled ?? true,
+        age_to: initialValues?.under_rule?.age_to ?? 4,
+        charge_type: initialValues?.under_rule?.charge_type ?? "free",
+      },
+      between_rule: {
+        enabled: initialValues?.between_rule?.enabled ?? true,
+        age_from: initialValues?.between_rule?.age_from ?? 5,
+        age_to: initialValues?.between_rule?.age_to ?? 13,
+        charge_type:
+          initialValues?.between_rule?.charge_type ?? "half_adult_rate",
+      },
+      above_rule: {
+        enabled: initialValues?.above_rule?.enabled ?? true,
+        age_from: initialValues?.above_rule?.age_from ?? 14,
+        charge_type:
+          initialValues?.above_rule?.charge_type ?? "same_as_adult",
+      },
+      additional_conditions: initialValues?.additional_conditions ?? "",
+    }),
+    [
+      initialValues?.under_rule?.enabled,
+      initialValues?.under_rule?.age_to,
+      initialValues?.under_rule?.charge_type,
+      initialValues?.between_rule?.enabled,
+      initialValues?.between_rule?.age_from,
+      initialValues?.between_rule?.age_to,
+      initialValues?.between_rule?.charge_type,
+      initialValues?.above_rule?.enabled,
+      initialValues?.above_rule?.age_from,
+      initialValues?.above_rule?.charge_type,
+      initialValues?.additional_conditions,
+    ],
+  );
 
   useEffect(() => {
     form.setFieldsValue(normalizedInitialValues);
-  }, [
-    form,
-    initialValues?.under_rule?.enabled,
-    initialValues?.under_rule?.age_to,
-    initialValues?.under_rule?.charge_type,
-    initialValues?.between_rule?.enabled,
-    initialValues?.between_rule?.age_from,
-    initialValues?.between_rule?.age_to,
-    initialValues?.between_rule?.charge_type,
-    initialValues?.above_rule?.enabled,
-    initialValues?.above_rule?.age_from,
-    initialValues?.above_rule?.charge_type,
-    initialValues?.additional_conditions,
-  ]);
+  }, [form, normalizedInitialValues]);
 
   const handleFinish = (values) => {
     const rules = [];

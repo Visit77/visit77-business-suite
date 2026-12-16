@@ -3,7 +3,7 @@ import React from "react";
 import { Form, Select, Input, Button } from "antd";
 import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import { useSelector } from "react-redux";
-import { hotelBuildingSelector } from "../../service/buildingSlice";
+import { hotelBuildingSelector } from "../../store/slices/buildingSlice";
 
 export default function AddRoomNumberInput({ isUpdate, form }) {
   const { data: buildingList } = useSelector(hotelBuildingSelector);

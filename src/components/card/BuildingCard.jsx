@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import DeleteConfirmModal from "../modal/DeleteConfirmModal";
-import { deleteHotelBuilding } from "../../service/buildingSlice";
+import { deleteHotelBuilding } from "../../store/slices/buildingSlice";
 import _ from "lodash";
 import { message } from "antd";
 import { useDispatch } from "react-redux";

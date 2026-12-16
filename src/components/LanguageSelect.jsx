@@ -1,9 +1,9 @@
 import React from "react";
 import { Select, Avatar } from "antd";
-import { useLanguage } from "../context/LanguageContext";
+import { useLanguage } from "../context/useLanguage";
 import { useSelector } from "react-redux";
-import { API_URL } from "../variables/constants";
-import { languageSelector } from "../service/languageSlice";
+import { API_URL } from "../constants";
+import { languageSelector } from "../store/slices/languageSlice";
 
 const LanguageSelect = () => {
   const { data, isPending } = useSelector(languageSelector);

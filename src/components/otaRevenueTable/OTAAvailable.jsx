@@ -3,11 +3,11 @@ import React from "react";
 import { Divider, Table } from "antd";
 
 import { useSelector } from "react-redux";
-import { otaRevenueSelector } from "../../service/otaRevenueSlice";
+import { otaRevenueSelector } from "../../store/slices/otaRevenueSlice";
 import PageLoading from "../PageLoading";
 
 const OTAAvailableAndHeldFund = ({ type }) => {
-  const { isPending, hasError, data } = useSelector(otaRevenueSelector);
+  const { isPending, data } = useSelector(otaRevenueSelector);
 
   if (isPending) {
     return <PageLoading />;

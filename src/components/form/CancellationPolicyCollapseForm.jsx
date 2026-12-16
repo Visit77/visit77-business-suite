@@ -1,5 +1,5 @@
 import { Collapse, Form, Input, Radio, Select } from "antd";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 const CANCELLATION_TYPE_OPTIONS = [
   {
@@ -43,26 +43,28 @@ export const CancellationPolicyCollapseForm = ({
 
   const selectedType = Form.useWatch("type", form);
 
-  const normalizedInitialValues = {
-    type: initialValues?.type ?? "non_refundable",
-    lessRefund: initialValues?.lessRefund ?? 0,
-    lessHours: initialValues?.lessHours ?? 24,
-    moreRefund: initialValues?.moreRefund ?? 0,
-    moreHours: initialValues?.moreHours ?? 24,
-    description: initialValues?.description ?? "",
-  };
+  const normalizedInitialValues = useMemo(
+    () => ({
+      type: initialValues?.type ?? "non_refundable",
+      lessRefund: initialValues?.lessRefund ?? 0,
+      lessHours: initialValues?.lessHours ?? 24,
+      moreRefund: initialValues?.moreRefund ?? 0,
+      moreHours: initialValues?.moreHours ?? 24,
+      description: initialValues?.description ?? "",
+    }),
+    [
+      initialValues?.type,
+      initialValues?.lessRefund,
+      initialValues?.lessHours,
+      initialValues?.moreRefund,
+      initialValues?.moreHours,
+      initialValues?.description,
+    ],
+  );
 
   useEffect(() => {
     form.setFieldsValue(normalizedInitialValues);
-  }, [
-    form,
-    normalizedInitialValues.type,
-    normalizedInitialValues.lessRefund,
-    normalizedInitialValues.lessHours,
-    normalizedInitialValues.moreRefund,
-    normalizedInitialValues.moreHours,
-    normalizedInitialValues.description,
-  ]);
+  }, [form, normalizedInitialValues]);
 
   const handleFinish = (values) => {
     onSave?.({

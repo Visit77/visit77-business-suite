@@ -22,20 +22,20 @@ import {
   nrcCodes,
   nrcTownships,
   nrcTypes,
-} from "../../utils/utils.jsx";
+} from "../../utils/helpers.jsx";
 import _ from "lodash";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
   updateCheckInInfo,
   makeReservation,
-} from "../../service/actionSlice.jsx";
-import { selectBusinessId } from "../../service/businessSlice.jsx";
+} from "../../store/slices/actionSlice.jsx";
+import { selectBusinessId } from "../../store/slices/businessSlice.jsx";
 import AvailableRoomsModal from "../modal/AvailableRoomsModal.jsx";
-import { getAvailableRoom, roomSelector } from "../../service/roomSlice.jsx";
+import { getAvailableRoom, roomSelector } from "../../store/slices/roomSlice.jsx";
 import { CheckmarkCircle01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { getBookingDetails } from "../../service/bookingSlice.jsx";
+import { getBookingDetails } from "../../store/slices/bookingSlice.jsx";
 import {
   deserializeCheckInFormValues,
   getCheckInSession,
@@ -48,7 +48,7 @@ const { TextArea } = Input;
 
 // Helper: NRC string parsing
 const parseNrcString = (nrcStr) => {
-  const match = nrcStr?.match(/^(\d+)\/([^\(]+)\((.+)\)\/(.*)$/);
+  const match = nrcStr?.match(/^(\d+)\/([^()]+)\((.+)\)\/(.*)$/);
   if (match) {
     return {
       nrcCode: match[1],
@@ -108,7 +108,7 @@ const CheckInForm = ({ data, onNext, initialValues }) => {
 
   // }, [data]);
 
-  const applyDefaultRooms = () => {
+  const applyDefaultRooms = useCallback(() => {
     if (!data?.id) return;
     setSelectedRooms([
       {
@@ -129,7 +129,7 @@ const CheckInForm = ({ data, onNext, initialValues }) => {
         ...data,
       },
     ]);
-  };
+  }, [data]);
 
   const applyBookingRooms = (booking) => {
     const guestMarket = booking?.guest_market || "local";
@@ -161,7 +161,7 @@ const CheckInForm = ({ data, onNext, initialValues }) => {
     setSelectedRooms(mappedRooms);
   };
 
-  const applyBookingForm = (booking) => {
+  const applyBookingForm = useCallback((booking) => {
     const bookingGuests =
       booking?.guests?.length > 0
         ? booking.guests
@@ -228,9 +228,9 @@ const CheckInForm = ({ data, onNext, initialValues }) => {
       paymentStatus: booking?.payment_status || "paid",
       guests: formattedGuestsFormValue,
     });
-  };
+  }, [form, data]);
 
-  const applyDefaultForm = () => {
+  const applyDefaultForm = useCallback(() => {
     setGuests([
       {
         id: Date.now(),
@@ -262,7 +262,7 @@ const CheckInForm = ({ data, onNext, initialValues }) => {
         },
       ],
     });
-  };
+  }, [form]);
 
   useEffect(() => {
     if (hydratedRoomIdRef.current !== roomId) {
@@ -327,7 +327,15 @@ const CheckInForm = ({ data, onNext, initialValues }) => {
     if (booking?.id) appliedBookingRef.current = true;
     hasHydratedRef.current = true;
     skipPersistRef.current = true;
-  }, [data, initialValues, form, roomId]);
+  }, [
+    data,
+    initialValues,
+    form,
+    roomId,
+    applyBookingForm,
+    applyDefaultForm,
+    applyDefaultRooms,
+  ]);
 
   useEffect(() => {
     if (!hasHydratedRef.current || !roomId) return;
@@ -341,7 +349,7 @@ const CheckInForm = ({ data, onNext, initialValues }) => {
       guests,
       ...(initialValues?.id ? { bookingId: initialValues.id } : {}),
     });
-  }, [formValues, selectedRooms, guests, roomId]);
+  }, [formValues, selectedRooms, guests, roomId, initialValues?.id]);
 
   const fetchAvailableRooms = useCallback(() => {
     if (!businessId || !formValues?.check_in || !formValues?.check_out) return;

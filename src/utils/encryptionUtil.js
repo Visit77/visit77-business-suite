@@ -1,5 +1,5 @@
 import CryptoJS from "crypto-js";
-import { ENCRYPTION_KEY } from "../variables/constants";
+import { ENCRYPTION_KEY } from "../constants";
 
 const SECRET_KEY = ENCRYPTION_KEY;
 

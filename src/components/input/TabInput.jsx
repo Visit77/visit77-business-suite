@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Tag, Input } from "antd";
+import { Input } from "antd";
 import { CloseOutlined } from "@ant-design/icons";
 
 const TagInput = ({ value = [], onChange, placeholder }) => {

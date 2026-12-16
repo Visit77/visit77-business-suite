@@ -3,62 +3,62 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute";
 import BusinessGate from "./components/BusinessGate";
 import PageLoading from "./components/PageLoading";
-import Login from "./page/Login";
 import AdminLayout from "./components/AdminLayout";
-import OtpVerification from "./page/OtpVerification";
-import SelectBusiness from "./page/SelectBusiness";
-import RoomBoard from "./page/RoomBoard";
-import RoomManagmentPage from "./page/RoomManagmentPage";
-import CheckIn from "./page/CheckIn";
 import { useDispatch, useSelector } from "react-redux";
 import {
   getLanguageSetting,
   languageSettingSelector,
-} from "./service/languageSettingSlice";
-import { useLanguage } from "./context/LanguageContext";
-import { getLanguage } from "./service/languageSlice";
+} from "./store/slices/languageSettingSlice";
+import { useLanguage } from "./context/useLanguage";
+import { getLanguage } from "./store/slices/languageSlice";
 import ScrollToTop from "./components/ScrollToTop";
-import EditMealPlan from "./page/EditMealPlan";
-import CreateMealPlanPackage from "./page/CreateMealPlanPackage";
-import EditMealPlanPackage from "./page/EditMealPlanPackage";
-import OTAChargeSetup from "./page/OTAChargeSetup";
-import InvoiceAndReceipt from "./page/InvoiceAndReceipt";
-import PMSChargeSetup from "./page/PMSChargeSetup";
-import DocumentIDSetUp from "./page/DocumentIDSetUp";
-import EditDocumentIDSetUp from "./page/EditDocumentIDSetUp";
-import CancellationPolicy from "./page/CancellationPolicy";
-import BookingDetails from "./page/BookingDetails";
-import OTARoomHistory from "./page/OTARoomHistory";
-import RemittanceDetails from "./page/RemittanceDetails";
-import PetPolicy from "./page/PetPolicy";
-import SmokingCondition from "./page/SmokingPolicy";
-import ChildPolicy from "./page/ChildPolicy";
-import GeneralDescription from "./page/GeneralDescription";
-import HourlyPackageList from "./page/HourlyPackageList";
-import CreateHourlyPackage from "./page/CreateHourlyPackage";
-import EditHourlyPackage from "./page/EditHourlyPackage";
 
+// --- Route pages (lazy loaded so only the visited route is fetched) ---
+const Login = lazy(() => import("./pages/Login"));
+const OtpVerification = lazy(() => import("./pages/OtpVerification"));
+const SelectBusiness = lazy(() => import("./pages/SelectBusiness"));
+const RoomBoard = lazy(() => import("./pages/RoomBoard"));
+const RoomManagementPage = lazy(() => import("./pages/RoomManagementPage"));
+const CheckIn = lazy(() => import("./pages/CheckIn"));
+const EditMealPlan = lazy(() => import("./pages/EditMealPlan"));
+const CreateMealPlanPackage = lazy(() => import("./pages/CreateMealPlanPackage"));
+const EditMealPlanPackage = lazy(() => import("./pages/EditMealPlanPackage"));
+const OTAChargeSetup = lazy(() => import("./pages/OTAChargeSetup"));
+const InvoiceAndReceipt = lazy(() => import("./pages/InvoiceAndReceipt"));
+const PMSChargeSetup = lazy(() => import("./pages/PMSChargeSetup"));
+const DocumentIDSetUp = lazy(() => import("./pages/DocumentIDSetUp"));
+const EditDocumentIDSetUp = lazy(() => import("./pages/EditDocumentIDSetUp"));
+const CancellationPolicy = lazy(() => import("./pages/CancellationPolicy"));
+const BookingDetails = lazy(() => import("./pages/BookingDetails"));
+const OTARoomHistory = lazy(() => import("./pages/OTARoomHistory"));
+const RemittanceDetails = lazy(() => import("./pages/RemittanceDetails"));
+const PetPolicy = lazy(() => import("./pages/PetPolicy"));
+const SmokingCondition = lazy(() => import("./pages/SmokingPolicy"));
+const ChildPolicy = lazy(() => import("./pages/ChildPolicy"));
+const GeneralDescription = lazy(() => import("./pages/GeneralDescription"));
+const HourlyPackageList = lazy(() => import("./pages/HourlyPackageList"));
+const CreateHourlyPackage = lazy(() => import("./pages/CreateHourlyPackage"));
+const EditHourlyPackage = lazy(() => import("./pages/EditHourlyPackage"));
 const CreateBuildingAndArea = lazy(
-  () => import("./page/CreateBuildingAndArea"),
+  () => import("./pages/CreateBuildingAndArea"),
 );
-const BuildingAndArea = lazy(() => import("./page/BuildingAndArea"));
-const EditBuildingAndArea = lazy(() => import("./page/EditBuildingAndArea"));
-const OtaRevenueTable = lazy(() => import("./page/OtaRevenueTable"));
-const RoomHistory = lazy(() => import("./page/RoomHistory"));
-const OTAManagement = lazy(() => import("./page/OTAManagement"));
-const Reserved = lazy(() => import("./page/Reserved"));
-const HotelFacility = lazy(() => import("./page/HotelFacility"));
-const EditRoomType = lazy(() => import("./page/EditRoomType"));
-// const Dashboard = lazy(() => import("./page/Dashboard"));
-const Room = lazy(() => import("./page/Room"));
-const RoomDetail = lazy(() => import("./page/RoomDetail"));
-const CreateRoomType = lazy(() => import("./page/CreateRoomType"));
-const AddRoomNumber = lazy(() => import("./page/AddRoomNumber"));
-const EditRoomNumber = lazy(() => import("./page/EditRoomNumber"));
-const AddOTARoom = lazy(() => import("./page/AddOTARoom"));
-const CreateMealPlan = lazy(() => import("./page/CreateMealPlan"));
-const MealPlanList = lazy(() => import("./page/MealPlanList"));
-const RoomPriceList = lazy(() => import("./page/RoomPriceList"));
+const BuildingAndArea = lazy(() => import("./pages/BuildingAndArea"));
+const EditBuildingAndArea = lazy(() => import("./pages/EditBuildingAndArea"));
+const OTARenueTable = lazy(() => import("./pages/OTARenueTable"));
+const RoomHistory = lazy(() => import("./pages/RoomHistory"));
+const OTAManagement = lazy(() => import("./pages/OTAManagement"));
+const Reserved = lazy(() => import("./pages/Reserved"));
+const HotelFacility = lazy(() => import("./pages/HotelFacility"));
+const EditRoomType = lazy(() => import("./pages/EditRoomType"));
+const Room = lazy(() => import("./pages/Room"));
+const RoomDetail = lazy(() => import("./pages/RoomDetail"));
+const CreateRoomType = lazy(() => import("./pages/CreateRoomType"));
+const AddRoomNumber = lazy(() => import("./pages/AddRoomNumber"));
+const EditRoomNumber = lazy(() => import("./pages/EditRoomNumber"));
+const AddOTARoom = lazy(() => import("./pages/AddOTARoom"));
+const CreateMealPlan = lazy(() => import("./pages/CreateMealPlan"));
+const MealPlanList = lazy(() => import("./pages/MealPlanList"));
+const RoomPriceList = lazy(() => import("./pages/RoomPriceList"));
 
 function App() {
   const dispatch = useDispatch();
@@ -92,7 +92,7 @@ function App() {
             <Route path="/select-business" element={<SelectBusiness />} />
             <Route element={<BusinessGate />}>
               <Route element={<AdminLayout />}>
-                {/* <Route path="/dashboard" element={<Dashboard />} /> */}
+                {/* Dashboard route is currently disabled */}
                 <Route path="/hotel-facility" element={<HotelFacility />} />
                 <Route path="/rooms" element={<Room />} />
                 <Route path="/room-create/" element={<CreateRoomType />} />
@@ -110,7 +110,7 @@ function App() {
                 <Route path="/rooms-board" element={<RoomBoard />} />
                 <Route
                   path="/room-details/:id"
-                  element={<RoomManagmentPage />}
+                  element={<RoomManagementPage />}
                 />
                 <Route path="/room/:id/history/" element={<RoomHistory />} />
                 <Route path="/room/:id/check-in/" element={<CheckIn />} />
@@ -127,7 +127,7 @@ function App() {
                   path="/building-and-area/:id/edit"
                   element={<EditBuildingAndArea />}
                 />
-                <Route path="/ota-revenue" element={<OtaRevenueTable />} />
+                <Route path="/ota-revenue" element={<OTARenueTable />} />
                 <Route
                   path="/ota-revenue/management"
                   element={<OTAManagement />}

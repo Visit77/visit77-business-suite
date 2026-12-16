@@ -5,11 +5,11 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   deleteOtaInvoiceCharge,
   deletePMSInvoiceCharge,
-} from "../../service/invoiceChargeSlice";
+} from "../../store/slices/invoiceChargeSlice";
 import _ from "lodash";
 import { message } from "antd";
 import DeleteConfirmModal from "../modal/DeleteConfirmModal";
-import { selectBusinessId } from "../../service/businessSlice";
+import { selectBusinessId } from "../../store/slices/businessSlice";
 
 const ChargeCard = ({ title, type, value, onEdit, item, content }) => {
   const getSubtext = () => {

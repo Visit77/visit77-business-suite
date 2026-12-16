@@ -1,10 +1,10 @@
 import React, { useState } from "react";
-import { Button, Modal, Form, DatePicker, Input, message } from "antd";
+import { Modal, Form, DatePicker, Input, message } from "antd";
 import { useDispatch, useSelector } from "react-redux";
-import { selectBusinessId } from "../../service/businessSlice";
-import { roomBlock } from "../../service/actionSlice";
+import { selectBusinessId } from "../../store/slices/businessSlice";
+import { roomBlock } from "../../store/slices/actionSlice";
 import _ from "lodash";
-import { getOneRoom } from "../../service/roomBoardSlice";
+import { getOneRoom } from "../../store/slices/roomBoardSlice";
 import moment from "moment";
 
 const RoomBlockModal = ({ isBlockModalOpen, setIsBlockModalOpen, id }) => {
@@ -54,7 +54,7 @@ const RoomBlockModal = ({ isBlockModalOpen, setIsBlockModalOpen, id }) => {
 
           form.resetFields();
           setIsBlockModalOpen(false);
-        } catch (error) {
+        } catch {
           message.error("Something went wrong!");
         } finally {
           setLoading(false);

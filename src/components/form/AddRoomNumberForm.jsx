@@ -1,8 +1,7 @@
 import React, { useEffect } from "react";
 import { Form, Select, Checkbox, Button, Carousel, Image, Empty } from "antd";
-import { PlusOutlined } from "@ant-design/icons";
 import AddRoomNumberInput from "../input/AddRoomNumberInput";
-import { API_URL } from "../../variables/constants";
+import { API_URL } from "../../constants";
 import { useNavigate } from "react-router-dom";
 
 const { Option } = Select;
