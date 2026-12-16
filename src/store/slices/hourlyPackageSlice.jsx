@@ -50,11 +50,11 @@ export const getOneHourlyPackage = createAsyncThunk(
 
 export const createHourlyPackage = createAsyncThunk(
   "hourlyPackage/createHourlyPackage",
-  async ({ business_id, data }, { rejectWithValue }) => {
+  async ({ business_id }, { rejectWithValue }) => {
     try {
       const response = await api.post(
         `/api/v1/admin/hourly/packages/`,
-        { ...data },
+        {},
         {
           baseURL: BOOKING_URL,
           headers: bookingHeaders(business_id),

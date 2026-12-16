@@ -2,26 +2,21 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { selectBusinessId } from "../store/slices/businessSlice";
 import {
-  deleteHourlyPackage,
   getHourlyPackages,
   hourlyPackageSelector,
 } from "../store/slices/hourlyPackageSlice";
-import { EditOutlined, DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import { EditOutlined, PlusOutlined } from "@ant-design/icons";
 import { Button, Card, message, Tag } from "antd";
 import { useNavigate } from "react-router-dom";
-import DeleteConfirmModal from "../components/modal/DeleteConfirmModal";
 import PageLoading from "../components/PageLoading";
 import * as _ from "lodash-es";
+import { createHourlyPackage } from "../store/slices/hourlyPackageSlice";
 
 const HourlyPackageList = () => {
   const businessId = useSelector(selectBusinessId);
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { data: packages = [], isPending } = useSelector(hourlyPackageSelector);
-
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedPackage, setSelectedPackage] = useState();
 
   useEffect(() => {
     if (businessId) {
@@ -43,7 +38,18 @@ const HourlyPackageList = () => {
           type="primary"
           icon={<PlusOutlined />}
           className="h-9 md:h-10 rounded-xl bg-primary hover:bg-primary-container font-semibold border-none text-xs md:text-sm"
-          onClick={() => navigate("/hourly-packages/create")}
+          onClick={() => {
+            dispatch(
+              createHourlyPackage({
+                business_id: businessId,
+              }),
+            ).then((res) => {
+              if (_.endsWith(res.type, "fulfilled")) {
+                message.success("Hourly package created successfully.");
+                dispatch(getHourlyPackages({ business_id: businessId }));
+              }
+            });
+          }}
         >
           Add Package
         </Button>
@@ -85,47 +91,12 @@ const HourlyPackageList = () => {
                   >
                     <EditOutlined />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedPackage(item);
-                      setIsModalOpen(true);
-                    }}
-                    className="text-red-500 hover:text-red-700 bg-transparent border-0 cursor-pointer text-base"
-                  >
-                    <DeleteOutlined />
-                  </button>
                 </div>
               </div>
             </Card>
           ))}
         </div>
       )}
-
-      <DeleteConfirmModal
-        open={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onConfirm={() => {
-          setIsDeleting(true);
-          dispatch(
-            deleteHourlyPackage({
-              business_id: businessId,
-              id: selectedPackage?.id,
-            }),
-          ).then((response) => {
-            setIsDeleting(false);
-            setIsModalOpen(false);
-            setSelectedPackage();
-            if (_.endsWith(response.type, "fulfilled")) {
-              message.success("Package deleted successfully.");
-            } else {
-              message.error("Failed to delete package.");
-            }
-          });
-        }}
-        loading={isDeleting}
-        title={`Delete ${selectedPackage?.name}?`}
-      />
     </>
   );
 };

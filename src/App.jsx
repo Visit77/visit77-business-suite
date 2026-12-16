@@ -21,7 +21,9 @@ const RoomBoard = lazy(() => import("./pages/RoomBoard"));
 const RoomManagementPage = lazy(() => import("./pages/RoomManagementPage"));
 const CheckIn = lazy(() => import("./pages/CheckIn"));
 const EditMealPlan = lazy(() => import("./pages/EditMealPlan"));
-const CreateMealPlanPackage = lazy(() => import("./pages/CreateMealPlanPackage"));
+const CreateMealPlanPackage = lazy(
+  () => import("./pages/CreateMealPlanPackage"),
+);
 const EditMealPlanPackage = lazy(() => import("./pages/EditMealPlanPackage"));
 const OTAChargeSetup = lazy(() => import("./pages/OTAChargeSetup"));
 const InvoiceAndReceipt = lazy(() => import("./pages/InvoiceAndReceipt"));
@@ -37,7 +39,6 @@ const SmokingCondition = lazy(() => import("./pages/SmokingPolicy"));
 const ChildPolicy = lazy(() => import("./pages/ChildPolicy"));
 const GeneralDescription = lazy(() => import("./pages/GeneralDescription"));
 const HourlyPackageList = lazy(() => import("./pages/HourlyPackageList"));
-const CreateHourlyPackage = lazy(() => import("./pages/CreateHourlyPackage"));
 const EditHourlyPackage = lazy(() => import("./pages/EditHourlyPackage"));
 const CreateBuildingAndArea = lazy(
   () => import("./pages/CreateBuildingAndArea"),
@@ -211,10 +212,7 @@ function App() {
                   path="/hourly-packages"
                   element={<HourlyPackageList />}
                 />
-                <Route
-                  path="/hourly-packages/create"
-                  element={<CreateHourlyPackage />}
-                />
+
                 <Route
                   path="/hourly-packages/:id/update"
                   element={<EditHourlyPackage />}
