@@ -73,7 +73,7 @@ const HourlyStayRateForm = ({
           min={0}
           className="w-full! h-12! rounded-xl!"
           placeholder="0"
-          addonBefore="MMK"
+          prefix="MMK"
           controls={false}
         />
       </Form.Item>

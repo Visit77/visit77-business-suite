@@ -43,6 +43,23 @@ const rememberRate = (state, packageId, key, rate) => {
   }
 };
 
+const clearSavedRate = (state, packageId, key) => {
+  const id = String(packageId);
+  if (state.savedRates?.[id]) {
+    const nextSaved = { ...state.savedRates[id] };
+    delete nextSaved[key];
+    if (Object.keys(nextSaved).length === 0) {
+      delete state.savedRates[id];
+    } else {
+      state.savedRates[id] = nextSaved;
+    }
+  }
+  const pkg = state.data.find((item) => String(item.id) === id);
+  if (pkg) {
+    pkg[key] = null;
+  }
+};
+
 export const getHourlyPackages = createAsyncThunk(
   "hourlyPackage/getHourlyPackages",
   async (params, { rejectWithValue }) => {
@@ -171,9 +188,32 @@ const saveNestedRate = async ({
   }
 };
 
+const removeNestedRate = async ({
+  business_id,
+  packageId,
+  path,
+  rejectWithValue,
+}) => {
+  const config = {
+    baseURL: BOOKING_URL,
+    headers: bookingHeaders(business_id),
+  };
+  const url = `/api/v1/admin/hourly/packages/${packageId}/${path}/`;
+
+  try {
+    const response = await api.delete(url, config);
+    return response.data;
+  } catch (error) {
+    return rejectWithValue(error.response?.data || "failed");
+  }
+};
+
 export const saveHourlyDayRate = createAsyncThunk(
   "hourlyPackage/saveHourlyDayRate",
-  async ({ business_id, packageId, data, isEdit = false }, { rejectWithValue }) =>
+  async (
+    { business_id, packageId, data, isEdit = false },
+    { rejectWithValue },
+  ) =>
     saveNestedRate({
       business_id,
       packageId,
@@ -215,6 +255,28 @@ export const saveHourlyNightRate = createAsyncThunk(
       data,
       path: "night-rate",
       isEdit,
+      rejectWithValue,
+    }),
+);
+
+export const removeHourlyNightRate = createAsyncThunk(
+  "hourlyPackage/removeHourlyNightRate",
+  async ({ business_id, packageId }, { rejectWithValue }) =>
+    removeNestedRate({
+      business_id,
+      packageId,
+      path: "night-rate",
+      rejectWithValue,
+    }),
+);
+
+export const removeHourlyDayRate = createAsyncThunk(
+  "hourlyPackage/removeHourlyDayRate",
+  async ({ business_id, packageId }, { rejectWithValue }) =>
+    removeNestedRate({
+      business_id,
+      packageId,
+      path: "day-rate",
       rejectWithValue,
     }),
 );
@@ -295,6 +357,12 @@ const hourlyPackageSlice = createSlice({
           "night_rate",
           extractRatePayload(payload) || meta.arg.data,
         );
+      })
+      .addCase(removeHourlyDayRate.fulfilled, (state, { meta }) => {
+        clearSavedRate(state, meta.arg.packageId, "day_rate");
+      })
+      .addCase(removeHourlyNightRate.fulfilled, (state, { meta }) => {
+        clearSavedRate(state, meta.arg.packageId, "night_rate");
       });
   },
 });

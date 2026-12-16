@@ -5,6 +5,8 @@ import {
   createHourlyPackage,
   getHourlyPackages,
   hourlyPackageSelector,
+  removeHourlyDayRate,
+  removeHourlyNightRate,
 } from "../store/slices/hourlyPackageSlice";
 import { EditOutlined, PlusOutlined } from "@ant-design/icons";
 import { message } from "antd";
@@ -19,41 +21,111 @@ import {
   getNightRate,
   getRoomTypes,
 } from "../utils/hourlyRates";
+import DeleteConfirmModal from "../components/modal/DeleteConfirmModal";
 
-const ActionLink = ({ children, onClick }) => (
+const ActionLink = ({ children, onClick, className = "" }) => (
   <button
     type="button"
     onClick={onClick}
-    className="block text-[#3730a3] hover:text-[#312e81] bg-transparent border-0 cursor-pointer text-sm font-medium py-1 px-0 text-left"
+    className={`${className} block text-[#3730a3] hover:text-[#312e81] bg-transparent border-0 cursor-pointer text-sm font-medium py-1 px-0 text-left`}
   >
     {children}
   </button>
 );
 
-const RateSummary = ({ title, rate, onEdit }) => (
-  <div className="rounded-xl border border-gray-200 bg-[#f8f9fc] px-4 py-3 mb-2">
-    <div className="flex justify-between items-start gap-3">
-      <div>
-        <p className="font-semibold text-gray-900 text-sm m-0 mb-1">{title}</p>
-        <p className="text-gray-700 text-sm m-0">
-          {formatMoney(rate.price, rate.currency || "MMK")}
-        </p>
-        {rate.start_time && rate.end_time ? (
-          <p className="text-gray-500 text-sm m-0">
-            {formatTimeLabel(rate.start_time)} –{" "}
-            {formatTimeLabel(rate.end_time)}
+const RateSummary = ({
+  title,
+  rate,
+  packageId,
+  businessId,
+  onEdit,
+  onDeleted,
+  type,
+}) => {
+  const dispatch = useDispatch();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleConfirmDelete = async () => {
+    if (!businessId || !packageId || isDeleting) return;
+    setIsDeleting(true);
+
+    const thunk =
+      rate?.kind === "day" ? removeHourlyDayRate : removeHourlyNightRate;
+
+    try {
+      const response = await dispatch(
+        thunk({
+          business_id: businessId,
+          packageId,
+        }),
+      );
+      if (_.endsWith(response.type, "fulfilled")) {
+        message.success("Success");
+        setIsModalOpen(false);
+        onDeleted?.();
+      } else {
+        const errMsg =
+          response.payload?.message ||
+          response.payload?.detail ||
+          (typeof response.payload === "string" ? response.payload : "Error");
+        message.error(errMsg);
+      }
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  return (
+    <div className="rounded-xl border border-gray-200 bg-[#f8f9fc] px-4 py-3 mb-2">
+      <div className="flex justify-between items-start gap-3">
+        <div>
+          <p className="font-semibold text-gray-900 text-sm m-0 mb-1">
+            {title}
           </p>
-        ) : null}
-        {rate.breakfast_included === true ? (
-          <p className="text-gray-500 text-sm m-0">Breakfast included</p>
-        ) : rate.breakfast_included === false ? (
-          <p className="text-gray-500 text-sm m-0">No breakfast</p>
-        ) : null}
+          <p className="text-gray-700 text-sm m-0">
+            {formatMoney(rate.price, rate.currency || "MMK")}
+          </p>
+          {rate.start_time && rate.end_time ? (
+            <p className="text-gray-500 text-sm m-0">
+              {formatTimeLabel(rate.start_time)} –{" "}
+              {formatTimeLabel(rate.end_time)}
+            </p>
+          ) : null}
+          {rate?.kind === "night" && (
+            <>
+              {rate.breakfast_included === true ? (
+                <p className="text-gray-500 text-sm m-0">Breakfast included</p>
+              ) : rate.breakfast_included === false ? (
+                <p className="text-gray-500 text-sm m-0">No breakfast</p>
+              ) : null}
+            </>
+          )}
+        </div>
+        <div className="flex items-center">
+          <ActionLink onClick={onEdit}>Edit</ActionLink>
+          <ActionLink
+            onClick={() => setIsModalOpen(true)}
+            className="text-red-800 ml-3"
+          >
+            Delete
+          </ActionLink>
+        </div>
       </div>
-      <ActionLink onClick={onEdit}>Edit</ActionLink>
+      <DeleteConfirmModal
+        open={isModalOpen}
+        onClose={() => !isDeleting && setIsModalOpen(false)}
+        onConfirm={handleConfirmDelete}
+        loading={isDeleting}
+        title={
+          <>
+            Delete <span className="capitalize">{type}</span>?
+          </>
+        }
+      />
     </div>
-  </div>
-);
+  );
+};
 
 const HourlyPackageList = () => {
   const businessId = useSelector(selectBusinessId);
@@ -62,10 +134,14 @@ const HourlyPackageList = () => {
   const { data: packages = [], isPending } = useSelector(hourlyPackageSelector);
   const [creating, setCreating] = useState(false);
 
-  useEffect(() => {
+  const refreshPackages = () => {
     if (businessId) {
       dispatch(getHourlyPackages({ business_id: businessId }));
     }
+  };
+
+  useEffect(() => {
+    refreshPackages();
   }, [businessId, dispatch]);
 
   const handleCreatePackage = () => {
@@ -79,7 +155,7 @@ const HourlyPackageList = () => {
       setCreating(false);
       if (_.endsWith(res.type, "fulfilled")) {
         message.success("Hourly package created successfully.");
-        dispatch(getHourlyPackages({ business_id: businessId }));
+        refreshPackages();
       } else {
         message.error("Failed to create hourly package.");
       }
@@ -163,6 +239,10 @@ const HourlyPackageList = () => {
                   <RateSummary
                     title="Day Stay Rate"
                     rate={dayRate}
+                    packageId={item.id}
+                    businessId={businessId}
+                    type="day-rate"
+                    onDeleted={refreshPackages}
                     onEdit={() =>
                       navigate(`/hourly-packages/${item.id}/day-rate`)
                     }
@@ -181,6 +261,10 @@ const HourlyPackageList = () => {
                   <RateSummary
                     title="Night Stay Rate"
                     rate={nightRate}
+                    packageId={item.id}
+                    businessId={businessId}
+                    type="night-rate"
+                    onDeleted={refreshPackages}
                     onEdit={() =>
                       navigate(`/hourly-packages/${item.id}/night-rate`)
                     }
@@ -199,6 +283,9 @@ const HourlyPackageList = () => {
                   <RateSummary
                     title="Hourly Rate"
                     rate={hourlyRate}
+                    packageId={item.id}
+                    businessId={businessId}
+                    onDeleted={refreshPackages}
                     onEdit={() => handleComingSoon("Hourly rate")}
                   />
                 ) : (
