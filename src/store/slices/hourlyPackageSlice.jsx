@@ -1,6 +1,11 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import api from "../../api/axiosInstance";
 import { BOOKING_ADMIN_KEY, BOOKING_URL } from "../../constants";
+import {
+  extractRatePayload,
+  getDayRate,
+  getNightRate,
+} from "../../utils/hourlyRates";
 
 const bookingHeaders = (business_id) => ({
   "X-Booking-Admin-Key": BOOKING_ADMIN_KEY,
@@ -13,6 +18,29 @@ const initialState = {
   data: [],
   details: {},
   count: 0,
+  savedRates: {},
+};
+
+const mergePackageRates = (pkg, savedRates) => {
+  const saved = savedRates?.[pkg.id] || savedRates?.[String(pkg.id)];
+  if (!saved) return pkg;
+  return {
+    ...pkg,
+    day_rate: getDayRate(pkg) || saved.day_rate,
+    night_rate: getNightRate(pkg) || saved.night_rate,
+  };
+};
+
+const rememberRate = (state, packageId, key, rate) => {
+  const id = String(packageId);
+  state.savedRates[id] = {
+    ...(state.savedRates[id] || {}),
+    [key]: rate,
+  };
+  const pkg = state.data.find((item) => String(item.id) === id);
+  if (pkg) {
+    pkg[key] = rate;
+  }
 };
 
 export const getHourlyPackages = createAsyncThunk(
@@ -101,6 +129,96 @@ export const deleteHourlyPackage = createAsyncThunk(
   },
 );
 
+export const getHourlyDayRate = createAsyncThunk(
+  "hourlyPackage/getHourlyDayRate",
+  async ({ business_id, packageId }, { rejectWithValue }) => {
+    try {
+      const response = await api.get(
+        `/api/v1/admin/hourly/packages/${packageId}/day-rate/`,
+        {
+          baseURL: BOOKING_URL,
+          headers: bookingHeaders(business_id),
+        },
+      );
+      return response.data;
+    } catch (error) {
+      if ([404, 405].includes(error.response?.status)) return null;
+      return rejectWithValue(error.response?.data || "Something went wrong");
+    }
+  },
+);
+
+const saveNestedRate = async ({
+  business_id,
+  packageId,
+  data,
+  path,
+  isEdit,
+  rejectWithValue,
+}) => {
+  const config = {
+    baseURL: BOOKING_URL,
+    headers: bookingHeaders(business_id),
+  };
+  const url = `/api/v1/admin/hourly/packages/${packageId}/${path}/`;
+  const request = isEdit ? api.patch : api.post;
+
+  try {
+    const response = await request(url, data, config);
+    return response.data;
+  } catch (error) {
+    return rejectWithValue(error.response?.data || "failed");
+  }
+};
+
+export const saveHourlyDayRate = createAsyncThunk(
+  "hourlyPackage/saveHourlyDayRate",
+  async ({ business_id, packageId, data, isEdit = false }, { rejectWithValue }) =>
+    saveNestedRate({
+      business_id,
+      packageId,
+      data,
+      path: "day-rate",
+      isEdit,
+      rejectWithValue,
+    }),
+);
+
+export const getHourlyNightRate = createAsyncThunk(
+  "hourlyPackage/getHourlyNightRate",
+  async ({ business_id, packageId }, { rejectWithValue }) => {
+    try {
+      const response = await api.get(
+        `/api/v1/admin/hourly/packages/${packageId}/night-rate/`,
+        {
+          baseURL: BOOKING_URL,
+          headers: bookingHeaders(business_id),
+        },
+      );
+      return response.data;
+    } catch (error) {
+      if ([404, 405].includes(error.response?.status)) return null;
+      return rejectWithValue(error.response?.data || "Something went wrong");
+    }
+  },
+);
+
+export const saveHourlyNightRate = createAsyncThunk(
+  "hourlyPackage/saveHourlyNightRate",
+  async (
+    { business_id, packageId, data, isEdit = false },
+    { rejectWithValue },
+  ) =>
+    saveNestedRate({
+      business_id,
+      packageId,
+      data,
+      path: "night-rate",
+      isEdit,
+      rejectWithValue,
+    }),
+);
+
 const extractList = (payload) => {
   const payloadData = payload?.data;
   if (Array.isArray(payloadData)) return payloadData;
@@ -137,7 +255,10 @@ const hourlyPackageSlice = createSlice({
       })
       .addCase(getHourlyPackages.fulfilled, (state, { payload }) => {
         state.isPending = false;
-        state.data = extractList(payload);
+        const list = extractList(payload);
+        state.data = list.map((pkg) =>
+          mergePackageRates(pkg, state.savedRates),
+        );
         state.count = payload?.total ?? payload?.count ?? state.data.length;
       })
       .addCase(getHourlyPackages.rejected, (state) => {
@@ -158,6 +279,22 @@ const hourlyPackageSlice = createSlice({
       .addCase(deleteHourlyPackage.fulfilled, (state, action) => {
         state.data = state.data.filter((item) => item.id !== action.payload);
         state.count = Math.max(0, (state.count || 0) - 1);
+      })
+      .addCase(saveHourlyDayRate.fulfilled, (state, { payload, meta }) => {
+        rememberRate(
+          state,
+          meta.arg.packageId,
+          "day_rate",
+          extractRatePayload(payload) || meta.arg.data,
+        );
+      })
+      .addCase(saveHourlyNightRate.fulfilled, (state, { payload, meta }) => {
+        rememberRate(
+          state,
+          meta.arg.packageId,
+          "night_rate",
+          extractRatePayload(payload) || meta.arg.data,
+        );
       });
   },
 });

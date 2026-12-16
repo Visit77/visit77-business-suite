@@ -40,6 +40,8 @@ const ChildPolicy = lazy(() => import("./pages/ChildPolicy"));
 const GeneralDescription = lazy(() => import("./pages/GeneralDescription"));
 const HourlyPackageList = lazy(() => import("./pages/HourlyPackageList"));
 const EditHourlyPackage = lazy(() => import("./pages/EditHourlyPackage"));
+const SetHourlyDayRate = lazy(() => import("./pages/SetHourlyDayRate"));
+const SetHourlyNightRate = lazy(() => import("./pages/SetHourlyNightRate"));
 const CreateBuildingAndArea = lazy(
   () => import("./pages/CreateBuildingAndArea"),
 );
@@ -216,6 +218,14 @@ function App() {
                 <Route
                   path="/hourly-packages/:id/update"
                   element={<EditHourlyPackage />}
+                />
+                <Route
+                  path="/hourly-packages/:id/day-rate"
+                  element={<SetHourlyDayRate />}
+                />
+                <Route
+                  path="/hourly-packages/:id/night-rate"
+                  element={<SetHourlyNightRate />}
                 />
               </Route>
             </Route>
