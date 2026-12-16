@@ -8,7 +8,7 @@ import {
   getOneMealPlan,
   mealPlanSelector,
 } from "../store/slices/mealPlanSlice";
-import _ from "lodash";
+import * as _ from "lodash-es";
 import MealPlanPackageForm from "../components/form/MealPlanPackageForm";
 
 const EditMealPlanPackage = () => {

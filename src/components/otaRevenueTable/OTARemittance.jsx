@@ -4,7 +4,7 @@ import { CheckCheckIcon, Download01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { handleDownload } from "../../utils/helpers";
 import { getRemittanceFile } from "../../store/slices/otaRevenueSlice";
-import _ from "lodash";
+import * as _ from "lodash-es";
 import { useDispatch, useSelector } from "react-redux";
 import { selectBusinessId } from "../../store/slices/businessSlice";
 import CheckerPayeeModals from "../modal/checkerPayee/CheckerPayeeModals";

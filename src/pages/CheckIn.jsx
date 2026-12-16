@@ -3,7 +3,7 @@ import { useParams, useLocation, useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { selectBusinessId } from "../store/slices/businessSlice";
 import { getOneRoom, roomBoardSelector } from "../store/slices/roomBoardSlice";
-import moment from "moment";
+import dayjs from "../utils/date";
 import PageLoading from "../components/PageLoading";
 import CheckInForm from "../components/checkIn/CheckInForm";
 import BookingSummary from "../components/checkIn/BookingSummary";
@@ -90,7 +90,7 @@ const CheckIn = () => {
     dispatch(
       getOneRoom({
         business_id: businessId,
-        date: moment().format("YYYY-MM-DD"),
+        date: dayjs().format("YYYY-MM-DD"),
         id: id,
       }),
     );

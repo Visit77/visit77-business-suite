@@ -30,7 +30,7 @@ import {
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button, message, Radio } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
-import _ from "lodash";
+import * as _ from "lodash-es";
 import { INVENTORY_MODE } from "../constants";
 import AddRoomModalForOTA from "../components/modal/AddRoomModalForOTA";
 import OTARoomCloseModal from "../components/modal/OTARoomCloseModal";

@@ -1,5 +1,5 @@
 import { Collapse, message } from "antd";
-import _ from "lodash";
+import * as _ from "lodash-es";
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { selectBusinessId } from "../store/slices/businessSlice";

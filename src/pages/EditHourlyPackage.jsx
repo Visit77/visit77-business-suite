@@ -11,7 +11,7 @@ import {
   updateHourlyPackage,
 } from "../store/slices/hourlyPackageSlice";
 import PageLoading from "../components/PageLoading";
-import _ from "lodash";
+import * as _ from "lodash-es";
 
 const EditHourlyPackage = () => {
   const businessId = useSelector(selectBusinessId);

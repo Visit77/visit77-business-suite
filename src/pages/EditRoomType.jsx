@@ -3,7 +3,7 @@ import { Steps, Form, Button, message, Spin } from "antd";
 import { ArrowRightOutlined } from "@ant-design/icons";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams, useNavigate } from "react-router-dom";
-import _ from "lodash";
+import * as _ from "lodash-es";
 
 import { selectBusinessId } from "../store/slices/businessSlice";
 import { getRoomStandard } from "../store/slices/roomStandardSlice";

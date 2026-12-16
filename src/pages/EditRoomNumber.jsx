@@ -12,7 +12,7 @@ import {
   updatePhysicalRoom,
 } from "../store/slices/physicalRoomSlice";
 import { message } from "antd";
-import _ from "lodash";
+import * as _ from "lodash-es";
 
 export default function EditRoomNumber() {
   const { roomTypeId, id } = useParams();

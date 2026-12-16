@@ -2,7 +2,7 @@ import React from "react";
 import BuildingAndAreaForm from "../components/form/BuildingAndAreaForm";
 import { useDispatch, useSelector } from "react-redux";
 import { selectBusinessId } from "../store/slices/businessSlice";
-import _ from "lodash";
+import * as _ from "lodash-es";
 import { message } from "antd";
 import { useNavigate } from "react-router-dom";
 import { createHotelBuilding } from "../store/slices/buildingSlice";

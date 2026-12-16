@@ -11,7 +11,7 @@ import {
   invoiceChargeSelector,
   updateOtaInvoiceCharge,
 } from "../store/slices/invoiceChargeSlice";
-import _ from "lodash";
+import * as _ from "lodash-es";
 import { message } from "antd";
 
 const AddButton = ({ onClick }) => {

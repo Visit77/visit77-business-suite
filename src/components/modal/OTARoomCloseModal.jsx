@@ -9,7 +9,7 @@ import dayjs from "dayjs";
 import { closeRoomForOta, getOTARoom } from "../../store/slices/otaManagementSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { selectBusinessId } from "../../store/slices/businessSlice";
-import _ from "lodash";
+import * as _ from "lodash-es";
 
 const CloseRoomModal = ({
   isOpen,

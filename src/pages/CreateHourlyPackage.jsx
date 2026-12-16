@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { selectBusinessId } from "../store/slices/businessSlice";
 import { useNavigate } from "react-router-dom";
 import { createHourlyPackage } from "../store/slices/hourlyPackageSlice";
-import _ from "lodash";
+import * as _ from "lodash-es";
 
 const CreateHourlyPackage = () => {
   const businessId = useSelector(selectBusinessId);

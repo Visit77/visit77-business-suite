@@ -1,11 +1,11 @@
 import React, { useState } from "react";
 import { Modal, Form, Input, message } from "antd";
 import { useDispatch, useSelector } from "react-redux";
-import _ from "lodash";
+import * as _ from "lodash-es";
 import { updateRoomStatus } from "../../store/slices/actionSlice";
 import { selectBusinessId } from "../../store/slices/businessSlice";
 import { getOneRoom } from "../../store/slices/roomBoardSlice";
-import moment from "moment";
+import dayjs from "../../utils/date";
 
 const OutOfServiceModal = ({ isModalOpen, setIsModalOpen, id }) => {
   const [form] = Form.useForm();
@@ -33,7 +33,7 @@ const OutOfServiceModal = ({ isModalOpen, setIsModalOpen, id }) => {
               dispatch(
                 getOneRoom({
                   business_id: businessId,
-                  date: moment().format("YYYY-MM-DD"),
+                  date: dayjs().format("YYYY-MM-DD"),
                   id: id,
                 }),
               );

@@ -8,7 +8,7 @@ import {
 } from "../../../store/slices/hotelCheckerSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { selectBusinessId } from "../../../store/slices/businessSlice";
-import _ from "lodash";
+import * as _ from "lodash-es";
 import { confirmReceive } from "../../../store/slices/otaRevenueSlice";
 import SelectCheckerModal from "./SelectCheckerModal";
 import PasscodeModal from "./PasscodeModal";

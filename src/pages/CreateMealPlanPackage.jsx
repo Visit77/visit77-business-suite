@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { selectBusinessId } from "../store/slices/businessSlice";
 import { useLocation, useNavigate } from "react-router-dom";
 import { createMealPlan } from "../store/slices/mealPlanSlice";
-import _ from "lodash";
+import * as _ from "lodash-es";
 import MealPlanPackageForm from "../components/form/MealPlanPackageForm";
 
 const CreateMealPlanPackage = () => {

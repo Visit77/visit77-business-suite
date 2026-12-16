@@ -12,7 +12,7 @@ import { useNavigate } from "react-router-dom";
 import { API_URL } from "../../constants";
 import DeleteConfirmModal from "../modal/DeleteConfirmModal";
 import { useDispatch, useSelector } from "react-redux";
-import _ from "lodash";
+import * as _ from "lodash-es";
 import { deleteRoomType, getRoomType } from "../../store/slices/roomTypeSlice";
 import { deletePhysicalRoom } from "../../store/slices/physicalRoomSlice";
 import { selectBusinessId } from "../../store/slices/businessSlice";

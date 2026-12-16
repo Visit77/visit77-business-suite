@@ -6,7 +6,7 @@ import { roomBuildTypesSelector } from "../../store/slices/roomBuildTypesSlice";
 import { roomStandardSelector } from "../../store/slices/roomStandardSlice";
 import { useParams } from "react-router-dom";
 import { bulkDeleteImage } from "../../store/slices/roomTypeSlice";
-import _ from "lodash";
+import * as _ from "lodash-es";
 import heic2any from "heic2any";
 import { compressImageToMaxSize, MAX_FILE_SIZE_BYTES } from "../../utils/helpers";
 

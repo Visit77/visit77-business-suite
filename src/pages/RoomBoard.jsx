@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { selectBusinessId } from "../store/slices/businessSlice";
 import { getRoomBoard, roomBoardSelector } from "../store/slices/roomBoardSlice";
-import moment from "moment";
+import dayjs from "../utils/date";
 import PageLoading from "../components/PageLoading";
 import {
   getDotColor,
@@ -40,7 +40,7 @@ const RoomBoard = () => {
     dispatch(
       getRoomBoard({
         business_id: businessId,
-        date: moment().format("YYYY-MM-DD"),
+        date: dayjs().format("YYYY-MM-DD"),
         building_id: activeTab,
       }),
     );
@@ -223,7 +223,7 @@ const RoomBoard = () => {
                         ` ${room?.timeline?.vacant_days}`}
                       <br />
                       {room?.timeline?.checkout &&
-                        `${room?.timeline?.checkout?.label} - ${moment(room?.timeline?.checkout?.date).format("L")} `}
+                        `${room?.timeline?.checkout?.label} - ${dayjs(room?.timeline?.checkout?.date).format("L")} `}
                       <br />
                       {/* {room?.timeline?.next_reserved &&
                         ` ${room?.timeline?.next_reserved}`} */}

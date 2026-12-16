@@ -12,7 +12,7 @@ import { Table, Button, message } from "antd";
 import PageLoading from "../components/PageLoading";
 import { FileDownloadIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import _ from "lodash";
+import * as _ from "lodash-es";
 
 const RemittanceDetails = () => {
   const dispatch = useDispatch();

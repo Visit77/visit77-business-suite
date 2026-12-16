@@ -10,7 +10,7 @@ import {
   mealPlanSelector,
 } from "../../store/slices/mealPlanSlice";
 import { updateCheckInInfo } from "../../store/slices/actionSlice";
-import _ from "lodash";
+import * as _ from "lodash-es";
 import { useParams } from "react-router-dom";
 import {
   getCheckInSession,

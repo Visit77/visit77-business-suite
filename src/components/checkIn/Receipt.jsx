@@ -1,6 +1,5 @@
 import React from "react";
-import { Button, message } from "antd";
-import _ from "lodash";
+import { Button, message } from "antd";
 import { InvoiceTable } from "./InvoiceTable";
 import { useNavigate, useParams } from "react-router-dom";
 import { BOOKING_URL } from "../../constants";

@@ -8,7 +8,7 @@ import { selectBusinessId } from "../store/slices/businessSlice";
 import { getHotelBuilding } from "../store/slices/buildingSlice";
 import { createPhysicalRoom } from "../store/slices/physicalRoomSlice";
 import { message } from "antd";
-import _ from "lodash";
+import * as _ from "lodash-es";
 
 export default function AddRoomNumber() {
   const { id } = useParams();

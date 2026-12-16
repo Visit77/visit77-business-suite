@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Button, Input, message, notification } from "antd";
 import { useDispatch } from "react-redux";
-import _ from "lodash";
+import * as _ from "lodash-es";
 import { useLocation, useNavigate } from "react-router-dom";
 import { requestOtp, verifyRequestOtp } from "../store/slices/authSlice";
 import { UNIQUE_DEVICE_ID, UNIQUE_DEVICE_MODEL } from "../constants";

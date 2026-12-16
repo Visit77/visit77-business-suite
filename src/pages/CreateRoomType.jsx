@@ -17,7 +17,7 @@ import {
   roomTypeSelector,
   uploadRoomTypeImage,
 } from "../store/slices/roomTypeSlice";
-import _ from "lodash";
+import * as _ from "lodash-es";
 import { useNavigate } from "react-router-dom";
 
 const CreateRoomType = () => {

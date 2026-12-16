@@ -1,6 +1,6 @@
 import React from "react";
 import { Modal, Checkbox, Button } from "antd";
-import _ from "lodash";
+import * as _ from "lodash-es";
 
 const AvailableRoomsModal = ({
   isOpen,

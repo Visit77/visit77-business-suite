@@ -23,7 +23,7 @@ import {
   nrcTownships,
   nrcTypes,
 } from "../../utils/helpers.jsx";
-import _ from "lodash";
+import * as _ from "lodash-es";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {

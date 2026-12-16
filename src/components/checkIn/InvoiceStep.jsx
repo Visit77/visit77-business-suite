@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 
 import { selectBusinessId } from "../../store/slices/businessSlice";
-import _ from "lodash";
+import * as _ from "lodash-es";
 import {
   bookingPayment,
   finalVerifiedCheckIn,

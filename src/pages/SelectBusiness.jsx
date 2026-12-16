@@ -12,7 +12,7 @@ import {
   selectedBusiness,
 } from "../store/slices/businessSlice";
 import { authSelector } from "../store/slices/authSlice";
-import _ from "lodash";
+import * as _ from "lodash-es";
 const SelectBusiness = () => {
   const navigate = useNavigate();
   const { user } = useSelector(authSelector);

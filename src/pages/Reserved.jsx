@@ -18,7 +18,7 @@ import {
 } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { getDotColor, nrcCodes, nrcTownships, nrcTypes } from "../utils/helpers";
-import _ from "lodash";
+import * as _ from "lodash-es";
 import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { makeReservation } from "../store/slices/actionSlice";
@@ -28,7 +28,6 @@ import { getOneRoom, roomBoardSelector } from "../store/slices/roomBoardSlice";
 import { getAvailableRoom, roomSelector } from "../store/slices/roomSlice.jsx";
 import { CheckmarkCircle01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import moment from "moment";
 import AvailableRoomsModal from "../components/modal/AvailableRoomsModal.jsx";
 
 const { Option } = Select;
@@ -100,7 +99,7 @@ const Reserved = () => {
       dispatch(
         getOneRoom({
           business_id: businessId,
-          date: moment().format("YYYY-MM-DD"),
+          date: dayjs().format("YYYY-MM-DD"),
           id: id,
         }),
       );

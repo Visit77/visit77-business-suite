@@ -3,9 +3,9 @@ import { Modal, Form, DatePicker, Input, message } from "antd";
 import { useDispatch, useSelector } from "react-redux";
 import { selectBusinessId } from "../../store/slices/businessSlice";
 import { roomBlock } from "../../store/slices/actionSlice";
-import _ from "lodash";
+import * as _ from "lodash-es";
 import { getOneRoom } from "../../store/slices/roomBoardSlice";
-import moment from "moment";
+import dayjs from "../../utils/date";
 
 const RoomBlockModal = ({ isBlockModalOpen, setIsBlockModalOpen, id }) => {
   const [loading, setLoading] = useState(false);
@@ -43,7 +43,7 @@ const RoomBlockModal = ({ isBlockModalOpen, setIsBlockModalOpen, id }) => {
               dispatch(
                 getOneRoom({
                   business_id: businessId,
-                  date: moment().format("YYYY-MM-DD"),
+                  date: dayjs().format("YYYY-MM-DD"),
                   id: id,
                 }),
               );

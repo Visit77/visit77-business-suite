@@ -8,7 +8,7 @@ import {
 import { CheckIcon, Edit02Icon, StarIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import FacilitySelectModal from "../components/modal/FacilitySelectModal";
-import _ from "lodash";
+import * as _ from "lodash-es";
 import { message } from "antd";
 import { ratingOption } from "../utils/helpers";
 import RatingSelectModal from "../components/modal/RatingSelectModal";

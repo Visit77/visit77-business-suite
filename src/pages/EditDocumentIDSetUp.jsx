@@ -9,7 +9,7 @@ import {
   updateDocumentCode,
 } from "../store/slices/invoiceChargeSlice";
 import PageLoading from "../components/PageLoading";
-import _ from "lodash";
+import * as _ from "lodash-es";
 
 const EditDocumentIDSetUp = () => {
   const businessId = useSelector(selectBusinessId);

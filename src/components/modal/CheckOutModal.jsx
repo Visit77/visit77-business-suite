@@ -4,8 +4,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { selectBusinessId } from "../../store/slices/businessSlice";
 import { checkOutRoom } from "../../store/slices/actionSlice";
 import { getOneRoom } from "../../store/slices/roomBoardSlice";
-import _ from "lodash";
-import moment from "moment";
+import * as _ from "lodash-es";
+import dayjs from "../../utils/date";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Alert02Icon } from "@hugeicons/core-free-icons";
 
@@ -32,7 +32,7 @@ const CheckOutModal = ({
           dispatch(
             getOneRoom({
               business_id: businessId,
-              date: moment().format("YYYY-MM-DD"),
+              date: dayjs().format("YYYY-MM-DD"),
               id: data?.id,
             }),
           );

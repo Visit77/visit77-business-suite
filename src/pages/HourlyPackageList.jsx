@@ -11,7 +11,7 @@ import { Button, Card, message, Tag } from "antd";
 import { useNavigate } from "react-router-dom";
 import DeleteConfirmModal from "../components/modal/DeleteConfirmModal";
 import PageLoading from "../components/PageLoading";
-import _ from "lodash";
+import * as _ from "lodash-es";
 
 const HourlyPackageList = () => {
   const businessId = useSelector(selectBusinessId);

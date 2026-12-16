@@ -9,7 +9,7 @@ import {
   mealPlanSelector,
   updateMealPlan,
 } from "../store/slices/mealPlanSlice";
-import _ from "lodash";
+import * as _ from "lodash-es";
 import { convertTo24Hour, parseTimeString } from "../utils/helpers";
 
 const OPTIONAL_PRICE_FIELDS = [

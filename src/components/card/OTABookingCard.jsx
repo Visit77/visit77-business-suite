@@ -7,7 +7,7 @@ import {
   UserGroupIcon,
   ArrowRight01Icon,
 } from "@hugeicons/core-free-icons";
-import moment from "moment";
+import dayjs from "../../utils/date";
 import { ConfirmBookingStatusModal } from "../ota/ConfirmBookingStatusModal";
 import { OTABookingStatusDropdown } from "../ota/OTABookingStatusDropdown";
 import { STATUS_CONFIG } from "../../utils/helpers";
@@ -69,7 +69,7 @@ export const OTABookingCard = ({
             </div>
             <div className="text-xs font-semibold text-slate-500 shrink-0">
               {booking?.created_at
-                ? moment(booking?.created_at).format("LT")
+                ? dayjs(booking?.created_at).format("LT")
                 : ""}
             </div>
           </div>

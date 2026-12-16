@@ -4,10 +4,10 @@ import { getDotColor } from "../utils/helpers";
 import { useDispatch, useSelector } from "react-redux";
 import { getOneRoom, roomBoardSelector } from "../store/slices/roomBoardSlice";
 import { selectBusinessId } from "../store/slices/businessSlice";
-import moment from "moment";
+import dayjs from "../utils/date";
 import { useNavigate, useParams } from "react-router-dom";
 import PageLoading from "../components/PageLoading";
-import _ from "lodash";
+import * as _ from "lodash-es";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Calendar03Icon,
@@ -52,7 +52,7 @@ const RoomDetailsPage = () => {
       dispatch(
         getOneRoom({
           business_id: businessId,
-          date: moment().format("YYYY-MM-DD"),
+          date: dayjs().format("YYYY-MM-DD"),
           id: id,
         }),
       );
@@ -278,8 +278,8 @@ const RoomDetailsPage = () => {
                   <div className="ml-5 text-red-600 font-blod">
                     <div>
                       Blocked&nbsp;
-                      {moment(roomData?.current_block?.end_date).diff(
-                        moment(roomData?.current_block?.start_date),
+                      {dayjs(roomData?.current_block?.end_date).diff(
+                        dayjs(roomData?.current_block?.start_date),
                         "days",
                       )}{" "}
                       nightsက
@@ -312,8 +312,8 @@ const RoomDetailsPage = () => {
                       <div className="ml-5 text-red-600 font-blod">
                         <div>
                           Blocked&nbsp;
-                          {moment(block?.end_date).diff(
-                            moment(block?.start_date),
+                          {dayjs(block?.end_date).diff(
+                            dayjs(block?.start_date),
                             "days",
                           )}{" "}
                           nights
@@ -398,7 +398,7 @@ const RoomDetailsPage = () => {
                                 dispatch(
                                   getOneRoom({
                                     business_id: businessId,
-                                    date: moment().format("YYYY-MM-DD"),
+                                    date: dayjs().format("YYYY-MM-DD"),
                                     id: id,
                                   }),
                                 );
@@ -555,7 +555,7 @@ const RoomDetailsPage = () => {
                               dispatch(
                                 getOneRoom({
                                   business_id: businessId,
-                                  date: moment().format("YYYY-MM-DD"),
+                                  date: dayjs().format("YYYY-MM-DD"),
                                   id: id,
                                 }),
                               );

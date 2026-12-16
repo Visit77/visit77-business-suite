@@ -9,7 +9,7 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { selectBusinessId } from "../store/slices/businessSlice";
 import { useNavigate } from "react-router-dom";
-import _ from "lodash";
+import * as _ from "lodash-es";
 
 const AddOTARoom = () => {
   const { data, isPending } = useSelector(otaManagementSelector);

@@ -4,7 +4,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight01Icon, Download02Icon } from "@hugeicons/core-free-icons";
 import { useLocation, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import _ from "lodash";
+import * as _ from "lodash-es";
 import { selectBusinessId } from "../store/slices/businessSlice";
 import { getBookingDetails, bookingSelector } from "../store/slices/bookingSlice";
 import { updateHotalOTAStatus } from "../store/slices/otaManagementSlice";

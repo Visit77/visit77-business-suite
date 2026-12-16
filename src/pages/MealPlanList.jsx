@@ -12,7 +12,7 @@ import { Button, Card, message } from "antd";
 import { useNavigate } from "react-router-dom";
 import { MEAL_PLAN_PACKAGE_SECTIONS, MEAL_SECTIONS } from "../utils/helpers";
 import DeleteConfirmModal from "../components/modal/DeleteConfirmModal";
-import _ from "lodash";
+import * as _ from "lodash-es";
 
 const MealPlanList = () => {
   const businessId = useSelector(selectBusinessId);
