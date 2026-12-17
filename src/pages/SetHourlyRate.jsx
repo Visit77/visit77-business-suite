@@ -152,8 +152,8 @@ const SetHourlyRate = () => {
         initialValues={initialValues}
         loading={loading}
         notes={[
-          "3 Hours to 6 Hours rates are required.",
-          "If 1 Hour is set, 2 Hours must also be set.",
+          "Rates must be continuous up to 6 Hours.",
+          "Example: starting at 4 Hours requires 4, 5 and 6 Hours.",
         ]}
       />
     </div>

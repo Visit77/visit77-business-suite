@@ -3,7 +3,7 @@ import { Button, Form, InputNumber, Radio, Select } from "antd";
 import { useNavigate } from "react-router-dom";
 import {
   HOUR_RATE_SLOTS,
-  REQUIRED_HOUR_SLOTS,
+  LAST_HOUR_SLOT,
   TIME_OPTIONS,
   isEmptyRate,
 } from "../../utils/hourlyRates";
@@ -34,12 +34,17 @@ const HourlyRateForm = ({
       ? Promise.resolve()
       : Promise.reject(new Error("Rate must be greater than 0"));
 
-  // Setting 1 Hour also requires 2 Hours so the slots stay contiguous.
-  const requireTwoWhenOneSet = (_, value) => {
-    const firstHour = form.getFieldValue("hours_1");
-    if (!isEmptyRate(firstHour) && isEmptyRate(value)) {
+  // A filled slot forces every following slot up to 6 Hours to be filled
+  // too, so there is never a gap (4 set -> 5 and 6 required as well).
+  const requireFollowingSlot = (hours) => (_, value) => {
+    if (isEmptyRate(value)) return Promise.resolve();
+
+    const nextValue = form.getFieldValue(`hours_${hours + 1}`);
+    if (isEmptyRate(nextValue)) {
       return Promise.reject(
-        new Error("2 Hours is required when 1 Hour is set"),
+        new Error(
+          `${slotLabel(hours + 1)} is required when ${slotLabel(hours)} is set`,
+        ),
       );
     }
     return Promise.resolve();
@@ -112,10 +117,12 @@ const HourlyRateForm = ({
             </label>
             <Form.Item
               name={`hours_${hours}`}
-              dependencies={hours === 2 ? ["hours_1"] : undefined}
+              dependencies={
+                hours < LAST_HOUR_SLOT ? [`hours_${hours + 1}`] : undefined
+              }
               className="mb-0"
               rules={[
-                ...(REQUIRED_HOUR_SLOTS.includes(hours)
+                ...(hours === LAST_HOUR_SLOT
                   ? [
                       {
                         required: true,
@@ -124,8 +131,8 @@ const HourlyRateForm = ({
                     ]
                   : []),
                 { validator: positiveRateRule },
-                ...(hours === 2
-                  ? [{ validator: requireTwoWhenOneSet }]
+                ...(hours < LAST_HOUR_SLOT
+                  ? [{ validator: requireFollowingSlot(hours) }]
                   : []),
               ]}
             >

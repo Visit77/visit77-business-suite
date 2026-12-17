@@ -25,10 +25,11 @@ const HOURLY_RATE_TYPES = new Set([
   "hour",
 ]);
 
-// Hourly rate slots. Slots 3 - 6 are always mandatory; 1 and 2 are optional
-// but cannot leave a gap (setting 1 Hour also requires 2 Hours).
+// Hourly rate slots. Filled slots must be continuous up to 6 Hours:
+// starting at slot N requires N ... 6 to all be filled, while slots
+// before N stay optional.
 export const HOUR_RATE_SLOTS = [1, 2, 3, 4, 5, 6];
-export const REQUIRED_HOUR_SLOTS = [3, 4, 5, 6];
+export const LAST_HOUR_SLOT = HOUR_RATE_SLOTS[HOUR_RATE_SLOTS.length - 1];
 
 export function isEmptyRate(value) {
   return value === undefined || value === null || value === "";

@@ -229,6 +229,10 @@ function App() {
                   element={<SetHourlyNightRate />}
                 />
                 <Route
+                  path="/hourly-packages/:id/hourly-rate/"
+                  element={<SetHourlyRate />}
+                />
+                <Route
                   path="/hourly-packages/:id/hourly-rate/:rate_id"
                   element={<SetHourlyRate />}
                 />
