@@ -174,6 +174,17 @@ const HourlyPackageList = () => {
     <>
       <div className="flex justify-between items-center mb-6">
         <h1 className="font-semibold text-lg text-gray-900 m-0">Room Rate</h1>
+        <div className="">
+          <button
+            type="button"
+            onClick={handleCreatePackage}
+            disabled={creating}
+            className="p-2 rounded-xl border font-medium border-gray-300 text-gray-500 hover:text-[#3730a3] hover:border-[#3730a3] bg-white cursor-pointer"
+            aria-label="Add package"
+          >
+            <PlusOutlined /> Add Room Rate
+          </button>
+        </div>
       </div>
 
       {packages.length === 0 ? (
@@ -298,18 +309,6 @@ const HourlyPackageList = () => {
           })}
         </div>
       )}
-
-      <div className="max-w-xl flex justify-center mt-6">
-        <button
-          type="button"
-          onClick={handleCreatePackage}
-          disabled={creating}
-          className="w-12 h-12 rounded-xl border border-gray-300 text-gray-500 hover:text-[#3730a3] hover:border-[#3730a3] bg-white cursor-pointer text-xl flex items-center justify-center disabled:opacity-50"
-          aria-label="Add package"
-        >
-          <PlusOutlined />
-        </button>
-      </div>
     </>
   );
 };
