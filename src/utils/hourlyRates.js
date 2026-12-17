@@ -25,6 +25,15 @@ const HOURLY_RATE_TYPES = new Set([
   "hour",
 ]);
 
+// Hourly rate slots. Slots 3 - 6 are always mandatory; 1 and 2 are optional
+// but cannot leave a gap (setting 1 Hour also requires 2 Hours).
+export const HOUR_RATE_SLOTS = [1, 2, 3, 4, 5, 6];
+export const REQUIRED_HOUR_SLOTS = [3, 4, 5, 6];
+
+export function isEmptyRate(value) {
+  return value === undefined || value === null || value === "";
+}
+
 export const TIME_OPTIONS = Array.from({ length: 48 }, (_, index) => {
   const hours = Math.floor(index / 2);
   const minutes = index % 2 === 0 ? "00" : "30";
@@ -141,7 +150,9 @@ export function extractRatePayload(payload) {
       data.start_time != null ||
       data.price != null ||
       data.id != null ||
-      data.breakfast_included != null
+      data.breakfast_included != null ||
+      data.available_24_hours != null ||
+      Array.isArray(data.prices)
     ) {
       return data;
     }

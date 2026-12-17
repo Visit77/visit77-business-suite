@@ -42,6 +42,7 @@ const HourlyPackageList = lazy(() => import("./pages/HourlyPackageList"));
 const EditHourlyPackage = lazy(() => import("./pages/EditHourlyPackage"));
 const SetHourlyDayRate = lazy(() => import("./pages/SetHourlyDayRate"));
 const SetHourlyNightRate = lazy(() => import("./pages/SetHourlyNightRate"));
+const SetHourlyRate = lazy(() => import("./pages/SetHourlyRate"));
 const CreateBuildingAndArea = lazy(
   () => import("./pages/CreateBuildingAndArea"),
 );
@@ -226,6 +227,10 @@ function App() {
                 <Route
                   path="/hourly-packages/:id/night-rate"
                   element={<SetHourlyNightRate />}
+                />
+                <Route
+                  path="/hourly-packages/:id/hourly-rate/:rate_id"
+                  element={<SetHourlyRate />}
                 />
               </Route>
             </Route>

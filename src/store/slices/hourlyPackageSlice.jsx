@@ -4,6 +4,7 @@ import { BOOKING_ADMIN_KEY, BOOKING_URL } from "../../constants";
 import {
   extractRatePayload,
   getDayRate,
+  getHourlyRate,
   getNightRate,
 } from "../../utils/hourlyRates";
 
@@ -28,6 +29,7 @@ const mergePackageRates = (pkg, savedRates) => {
     ...pkg,
     day_rate: getDayRate(pkg) || saved.day_rate,
     night_rate: getNightRate(pkg) || saved.night_rate,
+    hourly_rate: getHourlyRate(pkg) || saved.hourly_rate,
   };
 };
 
@@ -172,12 +174,15 @@ const saveNestedRate = async ({
   path,
   isEdit,
   rejectWithValue,
+  rate_id,
 }) => {
   const config = {
     baseURL: BOOKING_URL,
     headers: bookingHeaders(business_id),
   };
-  const url = `/api/v1/admin/hourly/packages/${packageId}/${path}/`;
+  let url = rate_id
+    ? `/api/v1/admin/hourly/packages/${packageId}/${path}/${rate_id}`
+    : `/api/v1/admin/hourly/packages/${packageId}/${path}/`;
   const request = isEdit ? api.patch : api.post;
 
   try {
@@ -193,13 +198,15 @@ const removeNestedRate = async ({
   packageId,
   path,
   rejectWithValue,
+  rate_id,
 }) => {
   const config = {
     baseURL: BOOKING_URL,
     headers: bookingHeaders(business_id),
   };
-  const url = `/api/v1/admin/hourly/packages/${packageId}/${path}/`;
-
+  let url = rate_id
+    ? `/api/v1/admin/hourly/packages/${packageId}/${path}/${rate_id}`
+    : `/api/v1/admin/hourly/packages/${packageId}/${path}/`;
   try {
     const response = await api.delete(url, config);
     return response.data;
@@ -277,6 +284,54 @@ export const removeHourlyDayRate = createAsyncThunk(
       business_id,
       packageId,
       path: "day-rate",
+      rejectWithValue,
+    }),
+);
+
+export const getHourlyRates = createAsyncThunk(
+  "hourlyPackage/getHourlyRates",
+  async ({ business_id, packageId }, { rejectWithValue }) => {
+    try {
+      const response = await api.get(
+        `/api/v1/admin/hourly/packages/${packageId}/hourly-rates/`,
+        {
+          baseURL: BOOKING_URL,
+          headers: bookingHeaders(business_id),
+        },
+      );
+      return response.data;
+    } catch (error) {
+      if ([404, 405].includes(error.response?.status)) return null;
+      return rejectWithValue(error.response?.data || "Something went wrong");
+    }
+  },
+);
+
+export const saveHourlyRates = createAsyncThunk(
+  "hourlyPackage/saveHourlyRates",
+  async (
+    { business_id, packageId, data, isEdit = false, rate_id },
+    { rejectWithValue },
+  ) =>
+    saveNestedRate({
+      business_id,
+      packageId,
+      data,
+      rate_id,
+      path: "hourly-rates",
+      isEdit,
+      rejectWithValue,
+    }),
+);
+
+export const removeHourlyRates = createAsyncThunk(
+  "hourlyPackage/removeHourlyRates",
+  async ({ business_id, packageId, rate_id }, { rejectWithValue }) =>
+    removeNestedRate({
+      business_id,
+      packageId,
+      rate_id,
+      path: "hourly-rates",
       rejectWithValue,
     }),
 );
@@ -363,6 +418,17 @@ const hourlyPackageSlice = createSlice({
       })
       .addCase(removeHourlyNightRate.fulfilled, (state, { meta }) => {
         clearSavedRate(state, meta.arg.packageId, "night_rate");
+      })
+      .addCase(saveHourlyRates.fulfilled, (state, { payload, meta }) => {
+        rememberRate(
+          state,
+          meta.arg.packageId,
+          "hourly_rate",
+          extractRatePayload(payload) || meta.arg.data,
+        );
+      })
+      .addCase(removeHourlyRates.fulfilled, (state, { meta }) => {
+        clearSavedRate(state, meta.arg.packageId, "hourly_rate");
       });
   },
 });

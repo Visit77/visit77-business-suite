@@ -1,0 +1,163 @@
+import React, { useEffect, useState } from "react";
+import { LeftOutlined } from "@ant-design/icons";
+import { message } from "antd";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate, useParams } from "react-router-dom";
+import * as _ from "lodash-es";
+import HourlyRateForm from "../components/form/HourlyRateForm";
+import PageLoading from "../components/PageLoading";
+import { selectBusinessId } from "../store/slices/businessSlice";
+import {
+  getHourlyRates,
+  getOneHourlyPackage,
+  hourlyPackageSelector,
+  saveHourlyRates,
+} from "../store/slices/hourlyPackageSlice";
+import {
+  HOUR_RATE_SLOTS,
+  apiErrorMessage,
+  extractRatePayload,
+  getHourlyRate,
+  isEmptyRate,
+} from "../utils/hourlyRates";
+
+const DEFAULT_VALUES = {
+  available_24_hours: true,
+  start_time: "08:00",
+  end_time: "17:00",
+};
+
+const buildInitialValues = (existingRate) => {
+  const values = { ...DEFAULT_VALUES };
+
+  if (existingRate) {
+    values.available_24_hours = Boolean(existingRate.available_24_hours);
+    values.start_time = existingRate.start_time || DEFAULT_VALUES.start_time;
+    values.end_time = existingRate.end_time || DEFAULT_VALUES.end_time;
+
+    const prices = Array.isArray(existingRate.prices)
+      ? existingRate.prices
+      : [];
+    prices.forEach((item) => {
+      if (item?.hours) {
+        values[`hours_${item.hours}`] = item.price;
+      }
+    });
+  }
+
+  return values;
+};
+
+const SetHourlyRate = () => {
+  const { id, rate_id } = useParams();
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const businessId = useSelector(selectBusinessId);
+  const { details } = useSelector(hourlyPackageSelector);
+  const [loading, setLoading] = useState(false);
+  const [fetching, setFetching] = useState(true);
+  const [initialValues, setInitialValues] = useState(DEFAULT_VALUES);
+  const [isEdit, setIsEdit] = useState(false);
+
+  useEffect(() => {
+    if (!businessId || !id) return;
+
+    let cancelled = false;
+    setFetching(true);
+
+    Promise.all([
+      dispatch(getOneHourlyPackage({ business_id: businessId, id })),
+      dispatch(getHourlyRates({ business_id: businessId, packageId: id })),
+    ]).then(([pkgRes, rateRes]) => {
+      if (cancelled) return;
+
+      const pkg = _.endsWith(pkgRes.type, "fulfilled")
+        ? pkgRes.payload?.data || pkgRes.payload
+        : null;
+      const existingRate =
+        extractRatePayload(
+          _.endsWith(rateRes.type, "fulfilled") ? rateRes.payload : null,
+        ) || getHourlyRate(pkg);
+
+      setIsEdit(Boolean(existingRate));
+      setInitialValues(buildInitialValues(existingRate));
+      setFetching(false);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [businessId, dispatch, id]);
+
+  const handleFinish = (values) => {
+    const prices = HOUR_RATE_SLOTS.filter(
+      (hours) => !isEmptyRate(values[`hours_${hours}`]),
+    ).map((hours) => ({
+      hours,
+      price: Number(values[`hours_${hours}`]),
+    }));
+
+    const payload = {
+      available_24_hours: Boolean(values.available_24_hours),
+      currency: "MMK",
+      prices,
+    };
+
+    if (!values.available_24_hours) {
+      payload.start_time = values.start_time;
+      payload.end_time = values.end_time;
+    }
+
+    setLoading(true);
+    dispatch(
+      saveHourlyRates({
+        business_id: businessId,
+        packageId: id,
+        rate_id: rate_id,
+        data: payload,
+        isEdit,
+      }),
+    ).then((res) => {
+      setLoading(false);
+      if (_.endsWith(res.type, "fulfilled")) {
+        message.success("Hourly rate saved.");
+        navigate("/hourly-packages");
+      } else {
+        message.error(
+          apiErrorMessage(res.payload, "Failed to save hourly rate."),
+        );
+      }
+    });
+  };
+
+  if (fetching) {
+    return <PageLoading message="Loading hourly rate..." fullScreen={false} />;
+  }
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => navigate("/hourly-packages")}
+        className="flex items-center gap-2 text-neutral-800 bg-transparent border-0 cursor-pointer mb-4 p-0"
+      >
+        <LeftOutlined />
+        <span className="font-semibold text-lg">Set Hourly Rate</span>
+      </button>
+      {details?.name ? (
+        <p className="text-neutral-500 text-sm mb-6">{details.name}</p>
+      ) : null}
+      <HourlyRateForm
+        handleFinish={handleFinish}
+        initialValues={initialValues}
+        loading={loading}
+        notes={[
+          "3 Hours to 6 Hours rates are required.",
+          "If 1 Hour is set, 2 Hours must also be set.",
+        ]}
+      />
+    </div>
+  );
+};
+
+export default SetHourlyRate;

@@ -7,13 +7,23 @@ import {
   hourlyPackageSelector,
   removeHourlyDayRate,
   removeHourlyNightRate,
+  removeHourlyRates,
 } from "../store/slices/hourlyPackageSlice";
-import { EditOutlined, PlusOutlined } from "@ant-design/icons";
+import {
+  ClockCircleOutlined,
+  CoffeeOutlined,
+  DownOutlined,
+  EditOutlined,
+  MoneyCollectOutlined,
+  PlusOutlined,
+  UpOutlined,
+} from "@ant-design/icons";
 import { message } from "antd";
 import { useNavigate } from "react-router-dom";
 import PageLoading from "../components/PageLoading";
 import * as _ from "lodash-es";
 import {
+  apiErrorMessage,
   formatMoney,
   formatTimeLabel,
   getDayRate,
@@ -23,24 +33,71 @@ import {
 } from "../utils/hourlyRates";
 import DeleteConfirmModal from "../components/modal/DeleteConfirmModal";
 
-const ActionLink = ({ children, onClick, className = "" }) => (
+const RATE_DELETE_THUNKS = {
+  day: removeHourlyDayRate,
+  night: removeHourlyNightRate,
+  hourly: removeHourlyRates,
+};
+
+const ActionLink = ({
+  children,
+  onClick,
+  className = "",
+  underline = false,
+}) => (
   <button
     type="button"
     onClick={onClick}
-    className={`${className} block text-[#3730a3] hover:text-[#312e81] bg-transparent border-0 cursor-pointer text-sm font-medium py-1 px-0 text-left`}
+    className={`${className} block text-[#3730a3] hover:text-[#312e81] bg-transparent border-0 cursor-pointer text-sm font-medium py-1 px-0 text-left ${underline ? "underline" : ""}`}
   >
     {children}
   </button>
 );
 
-const RateSummary = ({
-  title,
-  rate,
+const Bullet = () => (
+  <span className="inline-block w-2 h-2 bg-green-600 shrink-0" aria-hidden />
+);
+
+const GreenRow = ({ icon, children }) => (
+  <p className="flex items-center gap-2 text-green-600 text-sm font-medium m-0">
+    <span className="flex items-center" aria-hidden>
+      {icon}
+    </span>
+    <span>{children}</span>
+  </p>
+);
+
+const PackageSection = ({ title, action, defaultOpen = true, children }) => {
+  const [open, setOpen] = useState(defaultOpen);
+
+  return (
+    <div className="rounded-xl border border-gray-200 bg-[#f8f9fc] px-4 py-3 mb-2">
+      <div className="flex items-center justify-between gap-3">
+        <p className="font-semibold text-gray-900 text-sm m-0">{title}</p>
+        <div className="flex items-center gap-4">
+          {action}
+          <button
+            type="button"
+            onClick={() => setOpen((prev) => !prev)}
+            className="text-gray-400 hover:text-gray-600 bg-transparent border-0 cursor-pointer p-0 text-xs"
+            aria-label={`${open ? "Collapse" : "Expand"} ${title}`}
+          >
+            {open ? <UpOutlined /> : <DownOutlined />}
+          </button>
+        </div>
+      </div>
+      {open ? <div className="mt-2">{children}</div> : null}
+    </div>
+  );
+};
+
+const RateActions = ({
+  kind,
   packageId,
   businessId,
   onEdit,
   onDeleted,
-  type,
+  rate_id,
 }) => {
   const dispatch = useDispatch();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -50,14 +107,12 @@ const RateSummary = ({
     if (!businessId || !packageId || isDeleting) return;
     setIsDeleting(true);
 
-    const thunk =
-      rate?.kind === "day" ? removeHourlyDayRate : removeHourlyNightRate;
-
     try {
       const response = await dispatch(
-        thunk({
+        RATE_DELETE_THUNKS[kind]({
           business_id: businessId,
           packageId,
+          rate_id,
         }),
       );
       if (_.endsWith(response.type, "fulfilled")) {
@@ -65,11 +120,7 @@ const RateSummary = ({
         setIsModalOpen(false);
         onDeleted?.();
       } else {
-        const errMsg =
-          response.payload?.message ||
-          response.payload?.detail ||
-          (typeof response.payload === "string" ? response.payload : "Error");
-        message.error(errMsg);
+        message.error(apiErrorMessage(response.payload, "Failed to delete."));
       }
     } finally {
       setIsDeleting(false);
@@ -77,41 +128,17 @@ const RateSummary = ({
   };
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-[#f8f9fc] px-4 py-3 mb-2">
-      <div className="flex justify-between items-start gap-3">
-        <div>
-          <p className="font-semibold text-gray-900 text-sm m-0 mb-1">
-            {title}
-          </p>
-          <p className="text-gray-700 text-sm m-0">
-            {formatMoney(rate.price, rate.currency || "MMK")}
-          </p>
-          {rate.start_time && rate.end_time ? (
-            <p className="text-gray-500 text-sm m-0">
-              {formatTimeLabel(rate.start_time)} –{" "}
-              {formatTimeLabel(rate.end_time)}
-            </p>
-          ) : null}
-          {rate?.kind === "night" && (
-            <>
-              {rate.breakfast_included === true ? (
-                <p className="text-gray-500 text-sm m-0">Breakfast included</p>
-              ) : rate.breakfast_included === false ? (
-                <p className="text-gray-500 text-sm m-0">No breakfast</p>
-              ) : null}
-            </>
-          )}
-        </div>
-        <div className="flex items-center">
-          <ActionLink onClick={onEdit}>Edit</ActionLink>
-          <ActionLink
-            onClick={() => setIsModalOpen(true)}
-            className="text-red-800 ml-3"
-          >
-            Delete
-          </ActionLink>
-        </div>
-      </div>
+    <div className="flex items-center gap-4">
+      <ActionLink underline onClick={onEdit}>
+        Edit
+      </ActionLink>
+      <button
+        type="button"
+        onClick={() => setIsModalOpen(true)}
+        className="text-red-700 hover:text-red-900 bg-transparent border-0 cursor-pointer text-sm font-medium p-0"
+      >
+        Delete
+      </button>
       <DeleteConfirmModal
         open={isModalOpen}
         onClose={() => !isDeleting && setIsModalOpen(false)}
@@ -119,13 +146,28 @@ const RateSummary = ({
         loading={isDeleting}
         title={
           <>
-            Delete <span className="capitalize">{type}</span>?
+            Delete <span className="capitalize">{kind}</span> rate?
           </>
         }
       />
     </div>
   );
 };
+
+const EmptyText = ({ children }) => (
+  <p className="text-gray-400 text-sm m-0">{children}</p>
+);
+
+const AddLink = ({ children, onClick }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="flex items-center gap-2 text-[#4338ca] hover:text-[#312e81] bg-transparent border-0 cursor-pointer text-sm font-medium py-1.5 px-0 mb-1 text-left"
+  >
+    <PlusOutlined className="text-xs" />
+    <span>{children}</span>
+  </button>
+);
 
 const HourlyPackageList = () => {
   const businessId = useSelector(selectBusinessId);
@@ -141,7 +183,9 @@ const HourlyPackageList = () => {
   };
 
   useEffect(() => {
-    refreshPackages();
+    if (businessId) {
+      dispatch(getHourlyPackages({ business_id: businessId }));
+    }
   }, [businessId, dispatch]);
 
   const handleCreatePackage = () => {
@@ -198,7 +242,10 @@ const HourlyPackageList = () => {
             const dayRate = getDayRate(item);
             const nightRate = getNightRate(item);
             const hourlyRate = getHourlyRate(item);
-
+            const hourlyPrices = (
+              Array.isArray(hourlyRate?.prices) ? hourlyRate.prices : []
+            ).filter((price) => price && price.hours != null);
+            console.log("hourly rate", hourlyRate);
             return (
               <section
                 key={item.id}
@@ -221,88 +268,179 @@ const HourlyPackageList = () => {
                 </div>
 
                 {roomTypes.length > 0 ? (
-                  <div className="rounded-xl border border-gray-200 bg-[#f8f9fc] px-4 py-3 mb-2">
-                    <div className="flex justify-between items-start gap-3">
-                      <div>
-                        <p className="font-semibold text-gray-900 text-sm m-0 mb-1">
-                          Room Type
-                        </p>
-                        <ul className="m-0 pl-4 text-sm text-gray-700">
-                          {roomTypes.map((roomType) => (
-                            <li key={roomType.id || roomType.name}>
-                              {roomType.name || roomType.title || "Room type"}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <ActionLink onClick={() => handleComingSoon("Room type")}>
+                  <PackageSection
+                    title="Room Type"
+                    action={
+                      <ActionLink
+                        underline
+                        onClick={() => handleComingSoon("Room type")}
+                      >
                         Edit
                       </ActionLink>
-                    </div>
-                  </div>
+                    }
+                  >
+                    <ul className="m-0 p-0 list-none space-y-2">
+                      {roomTypes.map((roomType, index) => (
+                        <li
+                          key={roomType.id || roomType.name || index}
+                          className="flex items-center gap-2 text-green-600 text-sm font-medium"
+                        >
+                          <Bullet />
+                          <span>
+                            {roomType.name || roomType.title || "Room type"}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </PackageSection>
                 ) : (
-                  <ActionLink onClick={() => handleComingSoon("Room type")}>
+                  <AddLink onClick={() => handleComingSoon("Room type")}>
                     Add Room Type
-                  </ActionLink>
+                  </AddLink>
                 )}
 
                 {dayRate ? (
-                  <RateSummary
+                  <PackageSection
                     title="Day Stay Rate"
-                    rate={dayRate}
-                    packageId={item.id}
-                    businessId={businessId}
-                    type="day-rate"
-                    onDeleted={refreshPackages}
-                    onEdit={() =>
-                      navigate(`/hourly-packages/${item.id}/day-rate`)
+                    action={
+                      <RateActions
+                        kind="day"
+                        packageId={item.id}
+                        businessId={businessId}
+                        onDeleted={refreshPackages}
+                        onEdit={() =>
+                          navigate(`/hourly-packages/${item.id}/day-rate`)
+                        }
+                      />
                     }
-                  />
+                  >
+                    <div className="space-y-2">
+                      {dayRate.start_time && dayRate.end_time ? (
+                        <GreenRow icon={<ClockCircleOutlined />}>
+                          {formatTimeLabel(dayRate.start_time)} –{" "}
+                          {formatTimeLabel(dayRate.end_time)}
+                        </GreenRow>
+                      ) : null}
+                      <GreenRow icon={<MoneyCollectOutlined />}>
+                        {formatMoney(dayRate.price, dayRate.currency || "MMK")}
+                      </GreenRow>
+                    </div>
+                  </PackageSection>
                 ) : (
-                  <ActionLink
+                  <AddLink
                     onClick={() =>
                       navigate(`/hourly-packages/${item.id}/day-rate`)
                     }
                   >
                     Add Day Stay Rate
-                  </ActionLink>
+                  </AddLink>
                 )}
 
                 {nightRate ? (
-                  <RateSummary
+                  <PackageSection
                     title="Night Stay Rate"
-                    rate={nightRate}
-                    packageId={item.id}
-                    businessId={businessId}
-                    type="night-rate"
-                    onDeleted={refreshPackages}
-                    onEdit={() =>
-                      navigate(`/hourly-packages/${item.id}/night-rate`)
+                    action={
+                      <RateActions
+                        kind="night"
+                        packageId={item.id}
+                        businessId={businessId}
+                        onDeleted={refreshPackages}
+                        onEdit={() =>
+                          navigate(`/hourly-packages/${item.id}/night-rate`)
+                        }
+                      />
                     }
-                  />
+                  >
+                    <div className="space-y-2">
+                      {nightRate.start_time && nightRate.end_time ? (
+                        <GreenRow icon={<ClockCircleOutlined />}>
+                          {formatTimeLabel(nightRate.start_time)} –{" "}
+                          {formatTimeLabel(nightRate.end_time)}
+                        </GreenRow>
+                      ) : null}
+                      <GreenRow icon={<MoneyCollectOutlined />}>
+                        {formatMoney(
+                          nightRate.price,
+                          nightRate.currency || "MMK",
+                        )}
+                      </GreenRow>
+                      {typeof nightRate.breakfast_included === "boolean" ? (
+                        <GreenRow icon={<CoffeeOutlined />}>
+                          {nightRate.breakfast_included
+                            ? "Breakfast Included"
+                            : "No Breakfast"}
+                        </GreenRow>
+                      ) : null}
+                    </div>
+                  </PackageSection>
                 ) : (
-                  <ActionLink
+                  <AddLink
                     onClick={() =>
                       navigate(`/hourly-packages/${item.id}/night-rate`)
                     }
                   >
                     Add Night Stay Rate
-                  </ActionLink>
+                  </AddLink>
                 )}
 
                 {hourlyRate ? (
-                  <RateSummary
+                  <PackageSection
                     title="Hourly Rate"
-                    rate={hourlyRate}
-                    packageId={item.id}
-                    businessId={businessId}
-                    onDeleted={refreshPackages}
-                    onEdit={() => handleComingSoon("Hourly rate")}
-                  />
+                    action={
+                      <RateActions
+                        kind="hourly"
+                        packageId={item.id}
+                        businessId={businessId}
+                        onDeleted={refreshPackages}
+                        rate_id={hourlyRate?.id}
+                        onEdit={() =>
+                          navigate(
+                            `/hourly-packages/${item.id}/hourly-rate/${hourlyRate?.id}`,
+                          )
+                        }
+                      />
+                    }
+                  >
+                    <div className="space-y-2">
+                      {hourlyRate.available_24_hours ? (
+                        <GreenRow icon={<ClockCircleOutlined />}>
+                          Available 24 hours
+                        </GreenRow>
+                      ) : hourlyRate.start_time && hourlyRate.end_time ? (
+                        <GreenRow icon={<ClockCircleOutlined />}>
+                          {formatTimeLabel(hourlyRate.start_time)} –{" "}
+                          {formatTimeLabel(hourlyRate.end_time)}
+                        </GreenRow>
+                      ) : null}
+                      {hourlyPrices.length > 0 ? (
+                        hourlyPrices.map((price) => (
+                          <div
+                            key={price.hours}
+                            className="flex items-center gap-2 text-green-600 text-sm font-medium"
+                          >
+                            <Bullet />
+                            <span>{price.hours} hrs :</span>
+                            <span className="ml-auto">
+                              {formatMoney(
+                                price.price,
+                                hourlyRate.currency || "MMK",
+                              )}
+                            </span>
+                          </div>
+                        ))
+                      ) : (
+                        <EmptyText>No hourly rates yet.</EmptyText>
+                      )}
+                    </div>
+                  </PackageSection>
                 ) : (
-                  <ActionLink onClick={() => handleComingSoon("Hourly rate")}>
+                  <AddLink
+                    onClick={() =>
+                      navigate(`/hourly-packages/${item.id}/hourly-rate`)
+                    }
+                  >
                     Add Hourly Rate
-                  </ActionLink>
+                  </AddLink>
                 )}
               </section>
             );
