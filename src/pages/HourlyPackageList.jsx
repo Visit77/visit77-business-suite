@@ -27,7 +27,7 @@ import {
   formatMoney,
   formatTimeLabel,
   getDayRate,
-  getHourlyRate,
+  getHourlyRatesList,
   getNightRate,
   getRoomTypes,
 } from "../utils/hourlyRates";
@@ -105,6 +105,10 @@ const RateActions = ({
 
   const handleConfirmDelete = async () => {
     if (!businessId || !packageId || isDeleting) return;
+    if (kind === "hourly" && rate_id == null) {
+      message.warning("Rate id is missing. Refresh the page and try again.");
+      return;
+    }
     setIsDeleting(true);
 
     try {
@@ -128,7 +132,7 @@ const RateActions = ({
   };
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex items-center gap-4 shrink-0">
       <ActionLink underline onClick={onEdit}>
         Edit
       </ActionLink>
@@ -241,11 +245,7 @@ const HourlyPackageList = () => {
             const roomTypes = getRoomTypes(item);
             const dayRate = getDayRate(item);
             const nightRate = getNightRate(item);
-            const hourlyRate = getHourlyRate(item);
-            const hourlyPrices = (
-              Array.isArray(hourlyRate?.prices) ? hourlyRate.prices : []
-            ).filter((price) => price && price.hours != null);
-            console.log("hourly rate", hourlyRate);
+            const hourlyRates = getHourlyRatesList(item);
             return (
               <section
                 key={item.id}
@@ -383,54 +383,81 @@ const HourlyPackageList = () => {
                   </AddLink>
                 )}
 
-                {hourlyRate ? (
+                {hourlyRates.length > 0 ? (
                   <PackageSection
                     title="Hourly Rate"
                     action={
-                      <RateActions
-                        kind="hourly"
-                        packageId={item.id}
-                        businessId={businessId}
-                        onDeleted={refreshPackages}
-                        rate_id={hourlyRate?.id}
-                        onEdit={() =>
-                          navigate(
-                            `/hourly-packages/${item.id}/hourly-rate/${hourlyRate?.id}`,
-                          )
+                      <ActionLink
+                        underline
+                        onClick={() =>
+                          navigate(`/hourly-packages/${item.id}/hourly-rate`)
                         }
-                      />
+                      >
+                        Add
+                      </ActionLink>
                     }
                   >
-                    <div className="space-y-2">
-                      {hourlyRate.available_24_hours ? (
-                        <GreenRow icon={<ClockCircleOutlined />}>
-                          Available 24 hours
-                        </GreenRow>
-                      ) : hourlyRate.start_time && hourlyRate.end_time ? (
-                        <GreenRow icon={<ClockCircleOutlined />}>
-                          {formatTimeLabel(hourlyRate.start_time)} –{" "}
-                          {formatTimeLabel(hourlyRate.end_time)}
-                        </GreenRow>
-                      ) : null}
-                      {hourlyPrices.length > 0 ? (
-                        hourlyPrices.map((price) => (
+                    <div className="space-y-3">
+                      {hourlyRates.map((rate, rateIndex) => {
+                        const prices = (
+                          Array.isArray(rate?.prices) ? rate.prices : []
+                        ).filter((price) => price && price.hours != null);
+
+                        return (
                           <div
-                            key={price.hours}
-                            className="flex items-center gap-2 text-green-600 text-sm font-medium"
+                            key={rate?.id ?? rateIndex}
+                            className="rounded-lg border border-gray-200 bg-white px-3 py-2.5"
                           >
-                            <Bullet />
-                            <span>{price.hours} hrs :</span>
-                            <span className="ml-auto">
-                              {formatMoney(
-                                price.price,
-                                hourlyRate.currency || "MMK",
-                              )}
-                            </span>
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex-1 min-w-0 space-y-2">
+                                {rate?.available_24_hours ? (
+                                  <GreenRow icon={<ClockCircleOutlined />}>
+                                    Available 24 hours
+                                  </GreenRow>
+                                ) : rate?.start_time && rate?.end_time ? (
+                                  <GreenRow icon={<ClockCircleOutlined />}>
+                                    {formatTimeLabel(rate.start_time)} –{" "}
+                                    {formatTimeLabel(rate.end_time)}
+                                  </GreenRow>
+                                ) : null}
+                                {prices.length > 0 ? (
+                                  prices.map((price) => (
+                                    <div
+                                      key={price.hours}
+                                      className="flex items-center gap-2 text-green-600 text-sm font-medium"
+                                    >
+                                      <Bullet />
+                                      <span>{price.hours} hrs :</span>
+                                      <span className="ml-auto">
+                                        {formatMoney(
+                                          price.price,
+                                          rate?.currency || "MMK",
+                                        )}
+                                      </span>
+                                    </div>
+                                  ))
+                                ) : (
+                                  <EmptyText>No prices set.</EmptyText>
+                                )}
+                              </div>
+                              <RateActions
+                                kind="hourly"
+                                packageId={item.id}
+                                businessId={businessId}
+                                onDeleted={refreshPackages}
+                                rate_id={rate?.id}
+                                onEdit={() =>
+                                  navigate(
+                                    rate?.id
+                                      ? `/hourly-packages/${item.id}/hourly-rate/${rate.id}`
+                                      : `/hourly-packages/${item.id}/hourly-rate`,
+                                  )
+                                }
+                              />
+                            </div>
                           </div>
-                        ))
-                      ) : (
-                        <EmptyText>No hourly rates yet.</EmptyText>
-                      )}
+                        );
+                      })}
                     </div>
                   </PackageSection>
                 ) : (

@@ -4,7 +4,7 @@ import { BOOKING_ADMIN_KEY, BOOKING_URL } from "../../constants";
 import {
   extractRatePayload,
   getDayRate,
-  getHourlyRate,
+  getHourlyRatesList,
   getNightRate,
 } from "../../utils/hourlyRates";
 
@@ -25,12 +25,27 @@ const initialState = {
 const mergePackageRates = (pkg, savedRates) => {
   const saved = savedRates?.[pkg.id] || savedRates?.[String(pkg.id)];
   if (!saved) return pkg;
+
+  const hourlyRates = getHourlyRatesList(pkg);
   return {
     ...pkg,
     day_rate: getDayRate(pkg) || saved.day_rate,
     night_rate: getNightRate(pkg) || saved.night_rate,
-    hourly_rate: getHourlyRate(pkg) || saved.hourly_rate,
+    hourly_rates:
+      hourlyRates.length > 0 ? hourlyRates : saved.hourly_rates || [],
   };
+};
+
+const setPackageHourlyRates = (state, packageId, rates) => {
+  const id = String(packageId);
+  state.savedRates[id] = {
+    ...(state.savedRates[id] || {}),
+    hourly_rates: rates,
+  };
+  const pkg = state.data.find((item) => String(item.id) === id);
+  if (pkg) {
+    pkg.hourly_rates = rates;
+  }
 };
 
 const rememberRate = (state, packageId, key, rate) => {
@@ -420,15 +435,36 @@ const hourlyPackageSlice = createSlice({
         clearSavedRate(state, meta.arg.packageId, "night_rate");
       })
       .addCase(saveHourlyRates.fulfilled, (state, { payload, meta }) => {
-        rememberRate(
-          state,
-          meta.arg.packageId,
-          "hourly_rate",
-          extractRatePayload(payload) || meta.arg.data,
-        );
+        const packageId = String(meta.arg.packageId);
+        const pkg = state.data.find((item) => String(item.id) === packageId);
+        const current = getHourlyRatesList(pkg);
+        const saved = extractRatePayload(payload) || meta.arg.data;
+
+        if (meta.arg.isEdit && meta.arg.rate_id) {
+          setPackageHourlyRates(
+            state,
+            packageId,
+            current.map((rate) =>
+              String(rate?.id) === String(meta.arg.rate_id)
+                ? { ...rate, ...saved, id: saved.id ?? rate?.id }
+                : rate,
+            ),
+          );
+        } else {
+          setPackageHourlyRates(state, packageId, [...current, saved]);
+        }
       })
       .addCase(removeHourlyRates.fulfilled, (state, { meta }) => {
-        clearSavedRate(state, meta.arg.packageId, "hourly_rate");
+        const packageId = String(meta.arg.packageId);
+        const pkg = state.data.find((item) => String(item.id) === packageId);
+        const current = getHourlyRatesList(pkg);
+        setPackageHourlyRates(
+          state,
+          packageId,
+          current.filter(
+            (rate) => String(rate?.id) !== String(meta.arg.rate_id),
+          ),
+        );
       });
   },
 });

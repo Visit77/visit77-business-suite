@@ -16,8 +16,8 @@ import {
 import {
   HOUR_RATE_SLOTS,
   apiErrorMessage,
-  extractRatePayload,
-  getHourlyRate,
+  extractRateList,
+  getHourlyRatesList,
   isEmptyRate,
 } from "../utils/hourlyRates";
 
@@ -74,12 +74,18 @@ const SetHourlyRate = () => {
       const pkg = _.endsWith(pkgRes.type, "fulfilled")
         ? pkgRes.payload?.data || pkgRes.payload
         : null;
-      const existingRate =
-        extractRatePayload(
+      const rateList = [
+        ...extractRateList(
           _.endsWith(rateRes.type, "fulfilled") ? rateRes.payload : null,
-        ) || getHourlyRate(pkg);
+        ),
+        ...getHourlyRatesList(pkg),
+      ];
+      // Editing loads exactly the rate in the URL; creating stays on defaults.
+      const existingRate = rate_id
+        ? rateList.find((rate) => String(rate?.id) === String(rate_id)) || null
+        : null;
 
-      setIsEdit(Boolean(existingRate));
+      setIsEdit(Boolean(rate_id));
       setInitialValues(buildInitialValues(existingRate));
       setFetching(false);
     });
@@ -87,7 +93,7 @@ const SetHourlyRate = () => {
     return () => {
       cancelled = true;
     };
-  }, [businessId, dispatch, id]);
+  }, [businessId, dispatch, id, rate_id]);
 
   const handleFinish = (values) => {
     const prices = HOUR_RATE_SLOTS.filter(
@@ -120,7 +126,9 @@ const SetHourlyRate = () => {
     ).then((res) => {
       setLoading(false);
       if (_.endsWith(res.type, "fulfilled")) {
-        message.success("Hourly rate saved.");
+        message.success(
+          isEdit ? "Hourly rate updated." : "Hourly rate created.",
+        );
         navigate("/hourly-packages");
       } else {
         message.error(

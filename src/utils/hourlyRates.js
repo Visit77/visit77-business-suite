@@ -134,9 +134,34 @@ export function getHourlyRate(pkg) {
   );
 }
 
+// A package can hold several hourly rates, so always work with a list.
+export function getHourlyRatesList(pkg) {
+  if (Array.isArray(pkg?.hourly_rates)) return pkg.hourly_rates;
+
+  const matched = (Array.isArray(pkg?.rates) ? pkg.rates : []).filter((rate) =>
+    HOURLY_RATE_TYPES.has(normalizeType(rate)),
+  );
+  if (matched.length > 0) return matched;
+
+  const single = getHourlyRate(pkg);
+  return single ? [single] : [];
+}
+
 export function getRoomTypes(pkg) {
   const roomTypes = pkg?.room_types || pkg?.roomTypes || [];
   return Array.isArray(roomTypes) ? roomTypes : [];
+}
+
+// GET /hourly-rates/ can answer with an array, a paginated object or a
+// single nested object - always normalize it to a list.
+export function extractRateList(payload) {
+  if (!payload) return [];
+  const data = payload?.data ?? payload;
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.data)) return data.data;
+  if (Array.isArray(data?.results)) return data.results;
+  if (data && typeof data === "object") return [data];
+  return [];
 }
 
 export function extractRatePayload(payload) {
