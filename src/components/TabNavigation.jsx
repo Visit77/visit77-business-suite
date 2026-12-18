@@ -34,11 +34,13 @@ const ActiveUnderline = () => (
   <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 rounded-t-md" />
 );
 
-// Tabs with a `to` render as NavLinks; tabs without one render as plain
-// buttons (hand them to `onTabClick` for coming-soon handling).
-export const TabNavigation = ({ tabs = DEFAULT_TABS, onTabClick }) => {
+export const TabNavigation = ({
+  tabs = DEFAULT_TABS,
+  onTabClick,
+  className,
+}) => {
   return (
-    <div className="border-b border-neutral-200 bg-white px-6">
+    <div className={`border-b border-neutral-200 bg-white px-6 ${className}`}>
       <nav className="flex gap-8">
         {tabs.map((tab) =>
           tab.to ? (

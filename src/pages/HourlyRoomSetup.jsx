@@ -25,7 +25,7 @@ const SETUP_CARDS = [
     title: "Room Quantity",
     description:
       "Enter the total number of rooms available for hourly bookings.",
-    comingSoon: true,
+    path: "/hourly/room-quantity",
   },
 ];
 
@@ -33,17 +33,19 @@ const SetupCard = ({ title, description, onClick }) => (
   <Card
     hoverable
     onClick={onClick}
-    className="rounded-2xl! border! border-gray-200! shadow-sm! hover:border-neutral-500! hover:shadow-md! transition-all! duration-200!"
+    className="rounded-2xl! border! mb-2! border-gray-200! shadow-sm! hover:border-neutral-500! hover:shadow-md! transition-all! duration-200!"
   >
     <div className="flex items-center justify-between">
       <div>
-        <Title level={5} className="text-gray-900! mb-1! font-bold!">
+        <Title level={5} className="text-gray-900! mb-1! font-medium!">
           {title}
         </Title>
-        <Text className="text-gray-500 text-sm">{description}</Text>
+        <Text className="text-gray-500 text-sm font-medium!">
+          {description}
+        </Text>
       </div>
       <div className="text-gray-400">
-        <RightOutlined className="text-base font-semibold" />
+        <RightOutlined className="text-base font-medium" />
       </div>
     </div>
   </Card>
@@ -68,8 +70,12 @@ const HourlyRoomSetup = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8f9fc]">
-      <TabNavigation tabs={SETUP_TABS} onTabClick={handleTabClick} />
+    <div className="">
+      <TabNavigation
+        tabs={SETUP_TABS}
+        onTabClick={handleTabClick}
+        className={`mb-3`}
+      />
       {onRoomSetupTab ? (
         <div className="p-5 max-w-2xl mx-auto space-y-4">
           {SETUP_CARDS.map((card) => (

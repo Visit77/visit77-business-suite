@@ -149,7 +149,6 @@ const SetHourlyRate = () => {
         onClick={() => navigate("/hourly/room-rate")}
         className="flex items-center gap-2 text-neutral-800 bg-transparent border-0 cursor-pointer mb-4 p-0"
       >
-        <LeftOutlined />
         <span className="font-semibold text-lg">Set Hourly Rate</span>
       </button>
       {details?.name ? (

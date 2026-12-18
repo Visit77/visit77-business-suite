@@ -121,12 +121,11 @@ const HourlyStayRateForm = ({
         >
           Save
         </Button>
-      </div>
-      <div className="flex justify-center mt-3">
+
         <Button
           type="link"
           onClick={() => navigate(-1)}
-          className="text-neutral-500"
+          className="text-neutral-500 ml-2!"
         >
           Cancel
         </Button>
