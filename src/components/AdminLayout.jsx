@@ -86,8 +86,8 @@ const ROUTE_CONFIG = [
     icon: <HugeiconsIcon icon={Restaurant01Icon} />,
   },
   {
-    path: "/hourly-packages",
-    key: "/hourly-packages",
+    path: "/hourly",
+    key: "/hourly",
     label: "Hourly Packages",
     breadcrumb: "Room Rate",
     icon: <HugeiconsIcon icon={Clock01Icon} />,

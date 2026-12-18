@@ -263,7 +263,7 @@ const HourlyPackageList = () => {
                   <button
                     type="button"
                     onClick={() =>
-                      navigate(`/hourly-packages/${item.id}/update`)
+                      navigate(`/hourly/room-rate/${item.id}/update`)
                     }
                     className="text-gray-500 hover:text-gray-800 bg-transparent border-0 cursor-pointer text-base"
                     aria-label={`Edit ${item.name}`}
@@ -314,7 +314,7 @@ const HourlyPackageList = () => {
                         businessId={businessId}
                         onDeleted={refreshPackages}
                         onEdit={() =>
-                          navigate(`/hourly-packages/${item.id}/day-rate`)
+                          navigate(`/hourly/room-rate/${item.id}/day-rate`)
                         }
                       />
                     }
@@ -334,7 +334,7 @@ const HourlyPackageList = () => {
                 ) : (
                   <AddLink
                     onClick={() =>
-                      navigate(`/hourly-packages/${item.id}/day-rate`)
+                      navigate(`/hourly/room-rate/${item.id}/day-rate`)
                     }
                   >
                     Add Day Stay Rate
@@ -351,7 +351,7 @@ const HourlyPackageList = () => {
                         businessId={businessId}
                         onDeleted={refreshPackages}
                         onEdit={() =>
-                          navigate(`/hourly-packages/${item.id}/night-rate`)
+                          navigate(`/hourly/room-rate/${item.id}/night-rate`)
                         }
                       />
                     }
@@ -381,7 +381,7 @@ const HourlyPackageList = () => {
                 ) : (
                   <AddLink
                     onClick={() =>
-                      navigate(`/hourly-packages/${item.id}/night-rate`)
+                      navigate(`/hourly/room-rate/${item.id}/night-rate`)
                     }
                   >
                     Add Night Stay Rate
@@ -395,7 +395,7 @@ const HourlyPackageList = () => {
                       <ActionLink
                         underline
                         onClick={() =>
-                          navigate(`/hourly-packages/${item.id}/hourly-rate`)
+                          navigate(`/hourly/room-rate/${item.id}/hourly-rate`)
                         }
                       >
                         Add
@@ -454,8 +454,8 @@ const HourlyPackageList = () => {
                                 onEdit={() =>
                                   navigate(
                                     rate?.id
-                                      ? `/hourly-packages/${item.id}/hourly-rate/${rate.id}`
-                                      : `/hourly-packages/${item.id}/hourly-rate`,
+                                      ? `/hourly/room-rate/${item.id}/hourly-rate/${rate.id}`
+                                      : `/hourly/room-rate/${item.id}/hourly-rate`,
                                   )
                                 }
                               />
@@ -468,7 +468,7 @@ const HourlyPackageList = () => {
                 ) : (
                   <AddLink
                     onClick={() =>
-                      navigate(`/hourly-packages/${item.id}/hourly-rate`)
+                      navigate(`/hourly/room-rate/${item.id}/hourly-rate`)
                     }
                   >
                     Add Hourly Rate

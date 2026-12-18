@@ -115,7 +115,7 @@ const SetHourlyDayRate = () => {
       setLoading(false);
       if (_.endsWith(res.type, "fulfilled")) {
         message.success("Day stay rate saved.");
-        navigate("/hourly-packages");
+        navigate("/hourly/room-rate");
       } else {
         message.error(apiErrorMessage(res.payload, "Failed to save day rate."));
       }
@@ -132,7 +132,7 @@ const SetHourlyDayRate = () => {
     <div>
       <button
         type="button"
-        onClick={() => navigate("/hourly-packages")}
+        onClick={() => navigate("/hourly/room-rate")}
         className="flex items-center gap-2 text-neutral-800 bg-transparent border-0 cursor-pointer mb-4 p-0"
       >
         <LeftOutlined />
