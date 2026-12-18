@@ -58,6 +58,13 @@ const ROUTE_CONFIG = [
     icon: <HugeiconsIcon icon={DollarSignIcon} />,
   },
   {
+    path: "/hourly",
+    key: "/hourly",
+    label: "Hourly Packages",
+    breadcrumb: "Room Rate",
+    icon: <HugeiconsIcon icon={Clock01Icon} />,
+  },
+  {
     key: "ota-group",
     label: "OTA & Revenue",
     icon: <HugeiconsIcon icon={CoinsDollarIcon} />,
@@ -85,13 +92,7 @@ const ROUTE_CONFIG = [
     breadcrumb: "Meal Plan",
     icon: <HugeiconsIcon icon={Restaurant01Icon} />,
   },
-  {
-    path: "/hourly",
-    key: "/hourly",
-    label: "Hourly Packages",
-    breadcrumb: "Room Rate",
-    icon: <HugeiconsIcon icon={Clock01Icon} />,
-  },
+
   {
     path: "/ota-revenue/add-room",
     key: "/ota-revenue/add-room",

@@ -68,16 +68,18 @@ const HourlyRoomTypeCard = ({
       {rooms.length > 0 ? (
         <div className="flex flex-wrap gap-2 mb-4">
           {rooms.map((room, index) => (
-            <button
-              key={room?.id ?? getRoomLabel(room) ?? index}
-              type="button"
-              onClick={() => onRemoveRoom?.(room)}
-              className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-sm font-medium text-neutral-700 hover:border-rose-300 hover:text-rose-600 transition-colors cursor-pointer"
-              aria-label={`Remove room ${getRoomLabel(room)}`}
-            >
-              <span>{getRoomLabel(room)}</span>
+            <div className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-sm font-medium text-neutral-700 hover:border-rose-300 hover:text-rose-600 transition-colors cursor-pointer">
+              <button
+                key={room?.id ?? getRoomLabel(room) ?? index}
+                type="button"
+                onClick={() => onRemoveRoom?.(room)}
+                // className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white px-3 py-1.5 text-sm font-medium text-neutral-700 hover:border-rose-300 hover:text-rose-600 transition-colors cursor-pointer"
+                aria-label={`Remove room ${getRoomLabel(room)}`}
+              >
+                <span>{getRoomLabel(room)}</span>
+              </button>
               <MinusCircleOutlined className="text-rose-500" />
-            </button>
+            </div>
           ))}
         </div>
       ) : null}
