@@ -1,11 +1,5 @@
 import React, { lazy, Suspense, useEffect } from "react";
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate,
-  useParams,
-} from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute";
 import BusinessGate from "./components/BusinessGate";
 import PageLoading from "./components/PageLoading";
@@ -18,6 +12,7 @@ import {
 import { useLanguage } from "./context/useLanguage";
 import { getLanguage } from "./store/slices/languageSlice";
 import ScrollToTop from "./components/ScrollToTop";
+import HourlyRoomQuantity from "./pages/HourlyRoomQuantity";
 
 // --- Route pages (lazy loaded so only the visited route is fetched) ---
 const Login = lazy(() => import("./pages/Login"));
@@ -70,16 +65,6 @@ const AddOTARoom = lazy(() => import("./pages/AddOTARoom"));
 const CreateMealPlan = lazy(() => import("./pages/CreateMealPlan"));
 const MealPlanList = lazy(() => import("./pages/MealPlanList"));
 const RoomPriceList = lazy(() => import("./pages/RoomPriceList"));
-
-// Keeps old /hourly-packages/... URLs working by redirecting them to the
-// nested /hourly/... paths, carrying :id / :rate_id params along.
-const ParamRedirect = ({ to }) => {
-  const params = useParams();
-  const target = to.replace(/:([A-Za-z0-9_]+)/g, (match, key) =>
-    params[key] != null ? encodeURIComponent(params[key]) : match,
-  );
-  return <Navigate to={target} replace />;
-};
 
 function App() {
   const dispatch = useDispatch();
@@ -252,41 +237,11 @@ function App() {
                     path="room-rate/:id/hourly-rate/:rate_id"
                     element={<SetHourlyRate />}
                   />
+                  <Route
+                    path="room-quantity"
+                    element={<HourlyRoomQuantity />}
+                  />
                 </Route>
-
-                {/* Old hourly URLs → new nested /hourly paths */}
-                {/* <Route
-                  path="/hourly-packages"
-                  element={<Navigate to="/hourly/room-rate" replace />}
-                />
-                <Route
-                  path="/hourly-packages/:id/update"
-                  element={<ParamRedirect to="/hourly/room-rate/:id/update" />}
-                />
-                <Route
-                  path="/hourly-packages/:id/day-rate"
-                  element={<ParamRedirect to="/hourly/room-rate/:id/day-rate" />}
-                />
-                <Route
-                  path="/hourly-packages/:id/night-rate"
-                  element={
-                    <ParamRedirect to="/hourly/room-rate/:id/night-rate" />
-                  }
-                />
-                <Route
-                  path="/hourly-packages/:id/hourly-rate"
-                  element={
-                    <ParamRedirect to="/hourly/room-rate/:id/hourly-rate" />
-                  }
-                />
-                <Route
-                  path="/hourly-packages/:id/hourly-rate/:rate_id"
-                  element={
-                    <ParamRedirect
-                      to="/hourly/room-rate/:id/hourly-rate/:rate_id"
-                    />
-                  }
-                /> */}
               </Route>
             </Route>
           </Route>

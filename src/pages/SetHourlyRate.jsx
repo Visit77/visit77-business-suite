@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { LeftOutlined } from "@ant-design/icons";
 import { message } from "antd";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";

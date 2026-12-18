@@ -29,6 +29,7 @@ import policyReducer from "./slices/policySlice.jsx";
 import hotelCheckerReducer from "./slices/hotelCheckerSlice.jsx";
 import bookingRoomTypeReducer from "./slices/bookingRoomTypeSlice.jsx";
 import hourlyPackageReducer from "./slices/hourlyPackageSlice.jsx";
+import hourlyManagementReducer from "./slices/hourlyManagementSlice.jsx";
 
 const appReducer = combineReducers({
   auth: authReducer,
@@ -61,6 +62,7 @@ const appReducer = combineReducers({
   hotelChecker: hotelCheckerReducer,
   bookingRoomType: bookingRoomTypeReducer,
   hourlyPackage: hourlyPackageReducer,
+  hourlyManagement: hourlyManagementReducer,
 });
 
 const rootReducer = (state, action) => {
