@@ -32,6 +32,7 @@ import {
   getRoomTypes,
 } from "../utils/hourlyRates";
 import DeleteConfirmModal from "../components/modal/DeleteConfirmModal";
+import SelectRoomTypesModal from "../components/modal/SelectRoomTypesModal";
 
 const RATE_DELETE_THUNKS = {
   day: removeHourlyDayRate,
@@ -177,8 +178,13 @@ const HourlyPackageList = () => {
   const businessId = useSelector(selectBusinessId);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { data: packages = [], isPending } = useSelector(hourlyPackageSelector);
+  const {
+    data: packages = [],
+    isPending,
+    roomTypes: roomTypesMap,
+  } = useSelector(hourlyPackageSelector);
   const [creating, setCreating] = useState(false);
+  const [roomTypePackageId, setRoomTypePackageId] = useState(null);
 
   const refreshPackages = () => {
     if (businessId) {
@@ -210,10 +216,6 @@ const HourlyPackageList = () => {
     });
   };
 
-  const handleComingSoon = (label) => {
-    message.info(`${label} setup is not available yet.`);
-  };
-
   if (isPending && packages.length === 0) {
     return <PageLoading message="Loading packages..." fullScreen={false} />;
   }
@@ -242,7 +244,10 @@ const HourlyPackageList = () => {
       ) : (
         <div>
           {packages.map((item) => {
-            const roomTypes = getRoomTypes(item);
+            const savedRoomTypes = roomTypesMap?.[String(item.id)];
+            const roomTypes = savedRoomTypes
+              ? savedRoomTypes.filter((room) => room?.is_selected)
+              : getRoomTypes(item);
             const dayRate = getDayRate(item);
             const nightRate = getNightRate(item);
             const hourlyRates = getHourlyRatesList(item);
@@ -252,7 +257,7 @@ const HourlyPackageList = () => {
                 className="border-b border-gray-200 py-5 first:pt-0"
               >
                 <div className="flex justify-between items-start gap-3 mb-3">
-                  <h2 className="font-bold text-gray-900 text-base m-0">
+                  <h2 className="font-medium text-gray-900 text-base m-0">
                     {item.name}
                   </h2>
                   <button
@@ -273,7 +278,7 @@ const HourlyPackageList = () => {
                     action={
                       <ActionLink
                         underline
-                        onClick={() => handleComingSoon("Room type")}
+                        onClick={() => setRoomTypePackageId(item.id)}
                       >
                         Edit
                       </ActionLink>
@@ -294,7 +299,7 @@ const HourlyPackageList = () => {
                     </ul>
                   </PackageSection>
                 ) : (
-                  <AddLink onClick={() => handleComingSoon("Room type")}>
+                  <AddLink onClick={() => setRoomTypePackageId(item.id)}>
                     Add Room Type
                   </AddLink>
                 )}
@@ -474,6 +479,13 @@ const HourlyPackageList = () => {
           })}
         </div>
       )}
+
+      <SelectRoomTypesModal
+        open={roomTypePackageId != null}
+        onClose={() => setRoomTypePackageId(null)}
+        businessId={businessId}
+        packageId={roomTypePackageId}
+      />
     </>
   );
 };

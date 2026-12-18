@@ -20,6 +20,8 @@ const initialState = {
   details: {},
   count: 0,
   savedRates: {},
+  // package_id -> room type list (with is_selected flags)
+  roomTypes: {},
 };
 
 const mergePackageRates = (pkg, savedRates) => {
@@ -351,6 +353,42 @@ export const removeHourlyRates = createAsyncThunk(
     }),
 );
 
+export const getHourlyRoomTypes = createAsyncThunk(
+  "hourlyPackage/getHourlyRoomTypes",
+  async ({ business_id, package_id }, { rejectWithValue }) => {
+    try {
+      const response = await api.get(`/api/v1/admin/hourly/room-types/`, {
+        baseURL: BOOKING_URL,
+        params: { package_id },
+        headers: bookingHeaders(business_id),
+      });
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.response?.data || "Something went wrong");
+    }
+  },
+);
+
+export const saveHourlyRoomTypes = createAsyncThunk(
+  "hourlyPackage/saveHourlyRoomTypes",
+  async ({ business_id, package_id, data }, { rejectWithValue }) => {
+    try {
+      const response = await api.put(
+        `/api/v1/admin/hourly/room-types/`,
+        data,
+        {
+          baseURL: BOOKING_URL,
+          params: { package_id },
+          headers: bookingHeaders(business_id),
+        },
+      );
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.response?.data || "Something went wrong");
+    }
+  },
+);
+
 const extractList = (payload) => {
   const payloadData = payload?.data;
   if (Array.isArray(payloadData)) return payloadData;
@@ -369,6 +407,15 @@ const extractDetail = (payload) => {
     return payloadData.data;
   }
   return payloadData || payload || {};
+};
+
+// GET /hourly/room-types/ answers with { count, data: [...] }.
+export const extractRoomTypeList = (payload) => {
+  const data = payload?.data ?? payload;
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.data)) return data.data;
+  if (Array.isArray(data?.results)) return data.results;
+  return [];
 };
 
 const hourlyPackageSlice = createSlice({
@@ -465,6 +512,32 @@ const hourlyPackageSlice = createSlice({
             (rate) => String(rate?.id) !== String(meta.arg.rate_id),
           ),
         );
+      })
+      .addCase(getHourlyRoomTypes.fulfilled, (state, { payload, meta }) => {
+        state.roomTypes[String(meta.arg.package_id)] =
+          extractRoomTypeList(payload);
+      })
+      .addCase(saveHourlyRoomTypes.fulfilled, (state, { meta }) => {
+        const packageId = String(meta.arg.package_id);
+        const selected = new Set(
+          (meta.arg.data?.selected_room_type_ids || []).map(String),
+        );
+        const deselected = new Set(
+          (meta.arg.data?.deselected_room_type_ids || []).map(String),
+        );
+        const updated = (state.roomTypes[packageId] || []).map((room) => {
+          if (selected.has(String(room.id))) return { ...room, is_selected: true };
+          if (deselected.has(String(room.id)))
+            return { ...room, is_selected: false };
+          return room;
+        });
+        state.roomTypes[packageId] = updated;
+
+        // Keep the package card list in sync with the new selection.
+        const pkg = state.data.find((item) => String(item.id) === packageId);
+        if (pkg) {
+          pkg.room_types = updated.filter((room) => room.is_selected);
+        }
       });
   },
 });
