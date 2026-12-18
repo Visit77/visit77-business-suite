@@ -86,7 +86,7 @@ const HourlyRoomTypeCard = ({
         <button
           type="button"
           onClick={() => onAddRoom?.(roomType)}
-          className="flex-1 py-2.5 px-2 text-sm font-semibold text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer text-left"
+          className="flex-1 text-center py-2.5 px-2 text-sm font-semibold text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors cursor-pointer "
         >
           Add Room
         </button>
@@ -94,7 +94,7 @@ const HourlyRoomTypeCard = ({
         <button
           type="button"
           onClick={() => onCloseRoom?.(roomType)}
-          className="flex-1 py-2.5 pl-4 text-sm font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer text-left"
+          className="flex-1 py-2.5 pl-4 text-sm font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer text-center"
         >
           Close
         </button>
